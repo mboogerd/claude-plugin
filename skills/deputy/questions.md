@@ -11,7 +11,7 @@ its slice. The protocol, the record and the human's brief are in [`deliberation.
 **Classify first** (in your head for rung 1, in the record for rungs 2 and 3), by facts: a model's
 stated confidence is no signal, since models state 80 to 100% and are overconfident.
 - Door H (the human's only): a change to a VISION document at any level (a goal, a boundary, a
-  non-goal, the order of work); a weaker security check or boundary (the config's `boundaries`);
+  non-goal, a trade-off, the Priorities); a weaker security check or boundary (the config's `boundaries`);
   deleting data a person made or that cannot be restored; an act outside the repositories
   (publishing, a message to a person, money, an account); a new or archived project. Door C (costly
   to undo): an interface between parts or projects; a public interface (CLI, API, a file a person
