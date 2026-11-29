@@ -1,6 +1,6 @@
 # Deliberation, records and the human's brief
 
-The reference for rungs 2 and 3 of the decision ladder (`SKILL.md`, section 5). Rules use only
+The reference for rungs 2 and 3 of the decision ladder ([questions.md](questions.md), section 5). Rules use only
 must, must not, should, should not, may, need not, can and unless; capitals and bold add nothing.
 Why each step is there: `<collection>/factory/research/spec-system/40-decision-ladder.md` (a record,
 not the rule).
@@ -20,7 +20,7 @@ not the rule).
 ## 2. Steps
 
 1. Frame (you). The issue as one question; each clause quoted in full with its path and section;
-   Door, Fit and Kind (`SKILL.md`, section 5); the drivers, each traced to a clause. Name no option
+   Door, Fit and Kind ([questions.md](questions.md), section 5); the drivers, each traced to a clause. Name no option
    yet: a framing with options steers the counterpart's blind position.
 2. Blind positions (both, independently). Each side lists the options it sees (at least two, and one
    that changes no document if one exists), its choice, and for each option the arguments for and
@@ -137,7 +137,7 @@ yes or no, the outcome, the spec edits it caused, and later the human's answer o
 itself must go into the document that owns it (the `spec-change` skill); the record keeps only why.
 A record is a record: a later agent may cite it for why and must not cite it as the rule.
 
-Patterns, at each handover (`SKILL.md`, section 8): read the front matter of the records since the
+Patterns, at each handover ([handover.md](handover.md), section 8): read the front matter of the records since the
 last handover. A `trigger` and `docs` pair seen three times, or a human veto of a rung 2 conclusion,
 must become a proposal to the human for a spec rule or a ladder change: a repeated question means a
 missing rule. More than about two rung 3 questions a week in one project should be reported with

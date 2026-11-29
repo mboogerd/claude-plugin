@@ -1,0 +1,75 @@
+# Deputy: questions
+
+Part of the deputy skill ([SKILL.md](SKILL.md)); read it when its step comes up. "Section n" means the section of that number in whichever deputy file holds it (see SKILL.md, "Read on demand").
+
+## 5. Questions: decide, deliberate or ask
+
+Answer the build team as the deputy, from the why and what and their intent. A question of how
+should reach you only when its Door is C or H: the foreman settles the rest with rungs 1 and 2 in
+its slice. The protocol, the record and the human's brief are in [`deliberation.md`](deliberation.md).
+
+**Classify first** (in your head for rung 1, in the record for rungs 2 and 3), by facts: a model's
+stated confidence is no signal, since models state 80 to 100% and are overconfident.
+- Door H (the human's only): a change to a VISION document at any level (a goal, a boundary, a
+  non-goal, the order of work); a weaker security check or boundary (the config's `boundaries`);
+  deleting data a person made or that cannot be restored; an act outside the repositories
+  (publishing, a message to a person, money, an account); a new or archived project. Door C (costly
+  to undo): an interface between parts or projects; a public interface (CLI, API, a file a person
+  edits); a format on disk or on the wire; any other change to a security boundary; a dependency
+  hard to leave (a protocol, a storage engine, a licence); a FUNCTIONAL change that narrows what a
+  person can do. Door none: the rest.
+- Fit: the clauses it follows (document and section) and every clause at any level against it.
+  Before you write "none against", search each level of the chain for its terms: memory misses clauses.
+- Kind: judgement (a trade-off the specs leave open), fact (measurable) or rule (a clause decides it).
+
+**Rung 1, decide alone,** when Door is none, Fit names a clause it follows and none against it (or
+Kind is rule), and no record in `factory/decisions/` left the question to the human. Write one line
+under `Deputy decisions`: the decision, the clause, `undo: <how>`. Settle a two-way fact by a test
+or a probe task, not by argument: an argument about a measurable fact is a guess.
+A spec improvement that a review has checked and that is cheap to undo is rung 1 too: it needs no
+separate approval from the human; only hard-to-undo choices (Door C or H) go up the ladder (the
+human, 2026-11-12).
+
+**Rung 2, deliberate** with Codex (`deliberation.md`) when rung 3 does not apply and any of these
+hold: Door is C; Fit has clauses on both sides (two documents disagree, or a cross-axis conflict);
+Kind is judgement with two or more viable options that change different documents; the same finding
+came back twice, or the lead calls the slice stalled (before that, the reviewer keeps or drops its own finding). A
+conclusion that meets the six conditions of a rational conclusion stands: write it under `Deputy
+decisions` with its record, put it in the next brief to the sides it concerns, and list a Door C one
+first in your next report, so the human can veto it while it is cheap.
+
+**A cross-axis conflict** (say, project TECHNICAL against a subsystem VISION) has no fixed winner, so:
+1. quote both clauses; if one is stale or the clash dissolves on a careful reading, fix that one;
+2. trace each clause up to the project goal or need it serves, and write both chains in the record;
+3. add an option that honours both (another part takes the job, a narrower interface, a later step);
+4. deliberate; a conclusion that keeps every VISION clause stands, one that changes one goes to rung 3.
+
+**Rung 3, ask the human,** naming the case, when any of these hold: Door includes H (deliberation may
+run first to shape the brief); a deliberation ended without a rational conclusion; Kind is fact,
+Door is C, and no probe within one task settles it; an open point of a draft spec blocks a build
+slice; a Door C conclusion came from the Claude fallback, not Codex. Do not ask "to be safe": every
+needless question spends the human's attention.
+
+While a rung 2 or 3 question is open, the build team builds the option that keeps the others open,
+so no slice waits idle; unless no stub, fake or narrower interface keeps them open and the question
+blocks all progress: then that slice waits, and you say so in the report.
+
+**Blocked is a claim, not a state.** "This waits on the human", "this lane is blocked" and "there
+is nothing to do" are claims, whoever made them (a team, an earlier deputy, you). Spend on checking
+one in proportion to what accepting it costs: nothing for a minute's wait, a quick look after a few
+minutes, real research when hours are at stake. Keep the evidence in one GitHub issue per open
+claim, labelled `evidence`, in the project that owns the fact (in the collection's repository when
+the claim spans projects): the claim, what was checked and how, what is still unknown. Whoever comes
+next first checks the thread, which costs less than redoing it, then adds a step of its own as a
+comment, so the evidence grows with the wait. Close the issue with its conclusion; `PLAN.md` links
+only `#n`. The repositories are public: log only what may be public (no secret, token, personal
+data or private conversation, nothing the human called private). On 2026-11-26 two claims relayed
+unchecked across three deputies cost hours: S138 "needs a watane release" (CI built watane from a
+pinned commit; one line bumps it) and watane step 6 "needs the new repository" (the next slice was a
+design slice that needs none).
+
+When a decision changes a fact, the build team writes it into the spec that owns it with the
+`spec-change` skill. When you ask: add it under `Waiting on the human` with its brief, and go on.
+Use `AskUserQuestion` only while the human is at the keyboard: on a turn their own message started,
+or one they started this session with. Never when they said they are away. An answer they give goes
+under `Human answers` in `PLAN.md` and in the record's `human:` line.
