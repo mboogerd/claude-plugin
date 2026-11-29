@@ -128,6 +128,17 @@ as a question in every round. Note `spec-check <sha>` in `PLAN.md`: the next run
 - `deputy compares` when it changes a page or UI that has a design: you compare it before you merge;
 - each outcome that only a Mac or hardware can check, and the CI job that will check it.
 
+**Gate scan, at every sketch.** Scan three slices ahead, not just the one you sketch. For the main
+line's next three slices (or what is left of its stage, whichever is shorter), read each one's
+prerequisite or dependency column in the spec, the open door and decision rows, and the next
+sketches. Mark each prerequisite that only the human can provide: a decision, an account or sign-in,
+a key, a repository setting, an approval gate (a protected environment, a ruleset), or a release.
+Check each against live state (it may already be met). Put every one still open under `Waiting on
+the human` now as `Ahead (needed by <slice>, ~<when>)`, with its options and your recommendation, and
+ask them in one batch. Do not wait until the slice is sketched. (2026-11-25 to 11-29: five human
+gates on watane's main line surfaced one after another, each about a day after the last answer,
+and most were already in the spec's door table.)
+
 A story that needs another project too (a client and the service part it needs) becomes one
 slice per project, with the interface between them written the same in both sketches. Hand out
 the provider's slice first, and the consumer's beside it, not after it: its sketch says how it fakes
@@ -201,7 +212,15 @@ and `[agents]` names other agent files for a role. Rules 1 and 4 hold for every 
 
 ### Hand it out
 
-Its sketch must be on `origin/main` first (section 0). Dispatch the build brief (section 4a) to the
+Its sketch must be on `origin/main` first (section 0). **Preflight before you dispatch.** Check what
+the build will run on, from the Mac, in a minute: every release or version the slice's CI pins
+exists and carries the interfaces the slice uses (a pin older than a merged interface change fails
+the gate); the builder's cloud has the toolchain and repositories (read its environment and the
+last task that built there; do not trust a plan note); the branch rulesets let the builder and you
+push and merge; any protected environment or required reviewer on the path is named. A failed check
+becomes a fix you make or a `Waiting on the human` item before the dispatch, never a failed build.
+(2026-11-29: S176 went red on a v0.1.0 pin, a false "Codex has no cargo" note rerouted two builds, and
+the v0.1.1 release waited on an environment reviewer nobody had named.) Then dispatch the build brief (section 4a) to the
 builder's side (4b or 4c). Then write the slice into the local state file (section 0): `in flight
 (cloud, builder <vendor>)`, the routine id or the Codex task URL. No plan PR. **One watcher for every slice in every project**, with Bash
 `run_in_background`: `<collection>/factory/scripts/watch-all.sh <state file> [<max seconds>] [<repo> ...]`
