@@ -432,6 +432,9 @@ stated confidence is no signal, since models state 80 to 100% and are overconfid
 Kind is rule), and no record in `factory/decisions/` left the question to the human. Write one line
 under `Deputy decisions`: the decision, the clause, `undo: <how>`. Settle a two-way fact by a test
 or a probe task, not by argument: an argument about a measurable fact is a guess.
+A spec improvement that a review has checked and that is cheap to undo is rung 1 too: it needs no
+separate approval from the human; only hard-to-undo choices (Door C or H) go up the ladder (the
+human, 2026-11-12).
 
 **Rung 2, deliberate** with Codex (`deliberation.md`) when rung 3 does not apply and any of these
 hold: Door is C; Fit has clauses on both sides (two documents disagree, or a cross-axis conflict);
