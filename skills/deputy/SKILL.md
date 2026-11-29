@@ -44,23 +44,38 @@ or `PLAN.md` while you run: re-read the vision and `PLAN.md` after each delivery
 new, in its place. A draft spec is not yet a
 contract: its open points go to the human (section 5) before a build slice depends on them.
 
-You alone edit `$P/factory/PLAN.md`. Commit it by path (`git -C "$P" commit factory/PLAN.md -m ...`),
-never `-a` or `add -A`: another session may have edits in that checkout. `main` takes no direct
-push, not even from an admin: its ruleset has no bypass. Send each commit as a PR from a `plan/*`
-branch and let it merge itself: `git -C "$P" push origin HEAD:refs/heads/plan/<stamp>`, `gh pr create
---head plan/<stamp> --fill`, `gh pr merge --auto --rebase`, then `git -C "$P" pull --rebase origin
-main` once it merged. CI passes a PR that touches only planning files (`PLAN.md`, `DONE.md`,
-`factory/decisions/`) in about a minute. Cloud teams start from `origin/main`, so dispatch only after
-the sketch's PR merged.
+**Your state lives in two places.** Every deputy of the rotation runs on this Mac, so what only
+deputies read stays local. Only what a cloud team or the human reads goes to `main`. Each plan PR
+costs a CI run and a turn: on 2026-11-28/29, one PR per state change made 101 plan PRs in a day
+across three repos (about 7 per slice). The human stopped that (2026-11-29).
+
+- **`~/.claude/deputy/<project>.md`** is local and never committed. It holds how each slice is in
+  flight: builder, reviewer, routine id, Codex task URL or session id, PR, round, what you wait on,
+  since when, and the round-4 check-ins (section 5). It also holds the last builders you handed out
+  (rule 3) and `## Deputy handover` (section 8). Edit it freely, with no commit. Create it when it is
+  missing.
+- **`$P/factory/PLAN.md` and `factory/DONE.md`** are on `main`. You alone edit them, and only in a
+  plan worktree (`git -C "$P" worktree add ../<repo>-plan -B plan/next origin/main` once, then reuse
+  it). Never edit them in the main checkout, where the human and others work. Commit there by path,
+  never `-a`. Commits pile up locally. **Push only when a sketch is added or changed**, because a
+  cloud team starts from `origin/main` and reads its sketch there: `git push origin
+  HEAD:refs/heads/plan/<stamp>`, `gh pr create --head plan/<stamp> --fill`, `gh pr merge --auto
+  --rebase`. Once it merged, `git fetch && git reset --hard origin/main` in the plan worktree.
+  Everything else piles up and rides in that next sketch PR: a merged slice moved to `DONE.md`,
+  `Waiting on the human`, `Human answers`, decisions, friction. A question to the human reaches them
+  in chat anyway. If nothing has been sketched for 12 hours, send what piled up as one PR. **Never
+  open a PR for a dispatch id, a round, a takeover or a handover.**
+- `main` takes no direct push. CI passes a planning-only PR (`PLAN.md`, `DONE.md`,
+  `factory/decisions/`) in about a minute. Dispatch only after the sketch's PR merged.
 
 **`PLAN.md` holds the present, nothing else**, and CI fails it past 500 lines:
-- the slices in flight and the next sketch of each lane (section 1);
+- the sketch of each slice in flight and the next sketch of each lane (section 1), with no dispatch
+  state (that is local);
 - `Waiting on the human`;
 - `Deputy decisions` still in the human's veto window: until your next report to the human lists
   them. After that report, write each into the spec that owns its fact (the `spec-change` skill)
   or, for a process rule, propose it as a factory change (section 7), and delete its line;
-- open `Friction` lines: delete one once it was acted on (a factory change, a task, a decision);
-- `Deputy handover`, only while one is in progress (section 8).
+- open `Friction` lines: delete one once it was acted on (a factory change, a task, a decision).
 History goes elsewhere: a merged slice's sketch and digest line to `factory/DONE.md` (section 6),
 leftover work to GitHub issues (section 2, "Upkeep"). Before each plan PR, delete what no longer
 belongs; a PR that CI fails on the size check is pruned, never the limit raised.
@@ -172,8 +187,8 @@ Either team can run in either cloud: Anthropic's (a Claude routine, 4b) or OpenA
    (`[team]`, below, with its reason).
 3. **Codex builds more.** The human works in Claude all day, so spend more of the Codex
    subscription: building costs more than reviewing, so Codex builds two slices in three. Look at
-   the builders of the last two slices you handed out, over all projects (their `PLAN.md`
-   lines): if neither was Claude, Claude builds this one; else Codex does.
+   the builders of the last two slices you handed out, over all projects (the local state files,
+   section 0): if neither was Claude, Claude builds this one; else Codex does.
 4. **Your reasons beat the count**, written on the slice's line: a slice that needs Claude's
    agents to build, a Codex side that is down (4c, failure modes), a project without `codex_env`.
    With one side down for more than a working day, both teams run on the other, and you say so.
@@ -186,9 +201,9 @@ and `[agents]` names other agent files for a role. Rules 1 and 4 hold for every 
 
 ### Hand it out
 
-Mark the slice `in flight (cloud, builder <vendor>)` in `PLAN.md`, commit and send it as a plan PR (section 0). Dispatch the
-build brief (section 4a) to the builder's side (4b or 4c), put the routine id or the Codex task
-URL on the slice's line. **One watcher for every slice in every project**, with Bash
+Its sketch must be on `origin/main` first (section 0). Dispatch the build brief (section 4a) to the
+builder's side (4b or 4c). Then write the slice into the local state file (section 0): `in flight
+(cloud, builder <vendor>)`, the routine id or the Codex task URL. No plan PR. **One watcher for every slice in every project**, with Bash
 `run_in_background`: `<collection>/factory/scripts/watch-all.sh <state file> [<max seconds>] [<repo> ...]`
 (the collection's copy; the state file in your scratchpad, so it survives your restarts of it). It
 returns only on what needs you: a PR opened or closed, a new comment, a head whose subject is
@@ -197,7 +212,7 @@ prints one line per such slice. Start it again after each wake; never run a seco
 Give it `600` as `<max seconds>` while a Codex task runs: a Codex review shows only on its task
 page, so the watcher is then also your timer (S40 waited up to 30 minutes a round on `1800`; the
 human chose 10 minutes, 2026-11-25). A slice it does not list is a slice nobody watches:
-check the list against `PLAN.md` on each wake.
+check the list against the local state file on each wake.
 
 ## 4. Rounds
 
@@ -261,7 +276,7 @@ You weigh that call against the vision and functional spec, which you know bette
   no round because "it waits anyway": every round costs agents and the human's reading. Leave it
   approved-pending or held, and spend the rounds on the next slice.
 - **Check-in from round 4.** Before you dispatch review round 4 or later, add one line to the
-  slice's line in `PLAN.md`: why one more round is still worth it (the trend, what is left, its
+  slice's entry in the local state file: why one more round is still worth it (the trend, what is left, its
   severity). If you cannot write that line, the slice is stalled.
 
 Each round line on the slice (`r<r>: <blocking>/<polish> findings, <dispatched at>`) keeps the trend.
@@ -469,7 +484,8 @@ bypass; `--admin` is never needed for it, and a merge that GitHub refuses withou
 4. Move the slice's sketch out of `PLAN.md` to the end of `factory/DONE.md` (read it only when a
    question needs it), with one digest line there (what a person can now do), the builder and the
    rounds, its suite times and its hours in flight. Its decision and friction lines stay in
-   `PLAN.md` only while they are open (section 0). Commit and send it as a plan PR.
+   `PLAN.md` only while they are open (section 0). Commit it in the plan worktree; it rides in the
+   next sketch PR (section 0), never in a PR of its own. Drop the slice from the local state file.
 5. Report to the human: one line per slice, project first, decisions first. Per run, say what moved
    the vision forward and what was upkeep: a run of only upkeep is a finding, not a full factory.
 6. Hand over if it is time (section 8).
@@ -490,17 +506,23 @@ bypass; `--admin` is never needed for it, and a merge that GitHub refuses withou
 ## 8. Hand over to a fresh deputy
 
 Every wake re-reads your whole context, so a long-lived deputy costs more per wake than a slice's work:
-deputy-3 ran 22 hours to a median of 490k tokens per call, 765M tokens in all. **On every wake**,
-before anything else, check: you merged three slices since you started, or you have run 6 hours, or
-your context is over 300k tokens (`get_usage`, where you have it). If any holds, finish only the step
-in hand (a merge, a dispatch) and hand over now; do not wait for the next merge:
+deputy-3 ran 22 hours to a median of 490k tokens per call, 765M tokens in all. But a handover costs
+too: a fresh deputy re-reads the plan, the specs and every wait. The old trigger, three merged slices,
+fired about every 3 hours at 14 slices a day, while the deputies' context sat under 200k (five
+handovers on 2026-11-28/29). The human changed it (2026-11-29). **On every wake**, before anything
+else, check your context with `get_usage` (`session_id` "self"). Hand over when it is over 300k
+tokens, or as a backstop when you have run 12 hours. The number of merges does not count. If either
+holds, finish only the step in hand (a merge, a dispatch) and hand over now; do not wait for the next
+merge:
 0. Scan the front matter of the decision records since the last handover (`deliberation.md`,
    section 7): a `trigger` and `docs` pair seen three times, or a human veto of a rung 2 conclusion,
    becomes a proposal to the human for a spec rule or a ladder change, since it marks a missing rule.
-1. Write `## Deputy handover` at the top of `PLAN.md`: for each slice in flight, its id, builder and
+1. Write `## Deputy handover` at the top of each project's local state file (section 0), with no
+   commit and no PR: for each slice in flight, its id, builder and
    reviewer, the routine ids, Codex task URLs or session id, PR, round, and what you wait on; questions you sent and their state; what you decided but
    did not yet write down. A wait that is a claim (section 5, "Blocked is a claim") names its
-   evidence issue `#n`, not only its conclusion. Commit and send it as a plan PR.
+   evidence issue `#n`, not only its conclusion. Commit what piled up in the plan worktree (section
+   0), but do not push it: the next deputy sends it with the next sketch.
 2. Wake the next deputy of the rotation. Three standing top-level Desktop sessions titled
    **Deputy Rock**, **Deputy Paper** and **Deputy Scissors** take turns, in that order (Scissors
    hands to Rock). The human made
@@ -510,7 +532,7 @@ in hand (a merge, a dispatch) and hand over now; do not wait for the next merge:
    `Clear yourself: you are the next deputy, after <your title>.` Then wait, checking with
    `get_session` about once a minute for up to 15 minutes, until it is idle with no queued message.
    Only then send the second message: `Invoke the deputy skill (/deputy <project>): you take over
-   from <your title>; read '## Deputy handover' in factory/PLAN.md first.` Do not send both at once:
+   from <your title>; read '## Deputy handover' in ~/.claude/deputy/<project>.md first.` Do not send both at once:
    a clear is dropped when a message is already waiting. If it is still busy after 15 minutes, send
    the second message anyway; it takes over with its old context. You cannot clear it yourself:
    `clear_session` refuses a session you did not start. Say "invoke the deputy skill" in words: a slash command in
@@ -539,8 +561,8 @@ from the base directory this skill loaded from, read `<installPath>/skills/deput
 that text instead of this one from here on, and read every other file of this plugin from
 `<installPath>` too (`deliberation.md`, and the `SKILL.md` of any of its skills you invoke). The
 standing sessions never restart, so this is the only way they get a new version. Then read
-`## Deputy handover` and take over every wait it lists: look at each listed slice's PR, CI and Codex
+`## Deputy handover` in each project's local state file and take over every wait it lists: look at each listed slice's PR, CI and Codex
 task page as they are now and act on what changed, since your watcher's first run only records a
 baseline. Treat each inherited blocker as a claim: check its evidence issue, and add your step there
-when the wait is long. Then start the one watcher (`watch-all.sh`, a fresh state file), delete the section,
-commit and send it as a plan PR.
+when the wait is long. Then start the one watcher (`watch-all.sh`, a fresh state file) and delete the section from the
+local file. No commit, no PR.
