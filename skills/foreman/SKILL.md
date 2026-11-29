@@ -59,6 +59,9 @@ Slice: <id> — <story>
 ## Spec            the sections to follow (file and section numbers), not copies of them
 ## Interface       what this task provides to / takes from a sibling: exact names and types (fixed)
 ## Files           the files this task may touch
+                   (a task kept to one folder may still change the root lock file and generated
+                   dependency files, e.g. `Cargo.lock` and `workspace-hack/`, for its own
+                   dependencies; on a rebase conflict regenerate them, never merge them by hand)
 ## Changed tests   each existing test that asserts a behaviour this task changes, and what it
                    asserts after; "none" only after you searched the tests, slow ones too
 ## Out of scope    what a later slice does
@@ -140,6 +143,10 @@ Send no progress updates. While a background run works, end your turn with no me
 
 1. Rebase `slice/<id>` on `origin/main` (`git fetch` first). Run the project's whole test set once,
    the slow tests too (`AGENTS.md` says how), and the gate; they must pass.
+   Before this, implementers and validators run only each task's touched tests (its `Changed tests`
+   and the tests it adds) and the gate; the whole set runs here, once. Never serialise a suite to
+   make it pass (`--test-threads=1` or the like): a test that fails in parallel is a finding or a
+   `flaky` issue, with its cause.
 2. Push `slice/<id>` and open its PR, base `main`, title `<id>: <outcome>`, body the report below:
    `gh pr create`, or this session's GitHub tools (a Claude cloud session: the GitHub MCP server; a
    Codex task: its GitHub integration). Never arm auto-merge: the deputy merges. If no tool can open a
