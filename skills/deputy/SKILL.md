@@ -93,7 +93,14 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
 2. **Lanes by area.** Fill the target from these lanes, so that one blocked chain never empties the
    factory; keep one sketch ahead in each lane:
    - the main line: the next ready initiative part, in its story's rank in the ledger (decompose,
-     section 3), then the next step of the order of work in each active project;
+     section 3), then the next step of the order of work in each active project. On each wake, read
+     `<collection>/initiatives/*.md` for the parts of active projects. A part the ledger lists as
+     agreed is ready once each part it `builds on` is done in its own project (its `Initiative part`
+     line says `done` in that project's plan worktree, `PLAN.md` or `DONE.md`), or once the ledger
+     allows its fake. You work this out yourself, with no decompose turn, and copy a ready part into
+     `PLAN.md` (sketch.md), so a story climbs its layers one merge at a time. When an initiative still
+     has stories to build but none of its parts is ready or in flight, run `/decompose <slug>` in this
+     session to trace and hand off the next story;
    - upkeep: one standing upkeep slice per active project while it has open `upkeep` or `flaky` issues (section 2);
    - consumer halves: a project's slice built on a fake of another project's interface, beside the
      provider's slice, only where its initiative part's ledger line allows the fake: a need for it

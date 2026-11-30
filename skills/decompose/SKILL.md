@@ -205,8 +205,11 @@ item go on to hand-off (section 7) meanwhile.
 
 ## 7. Hand-off to the project's deputy
 
-Hand off a story's parts bottom-up. Mark a part ready when it is agreed and the parts it builds on
-have merged, or when its fake is allowed (section 3, Fakes). A ready part holds the part in full, its
+Hand off a story's parts bottom-up. Mark a part agreed with what it builds on: the deputy reads the
+ledger on every wake and hands out a part itself once each part it builds on is done in its project,
+or once its fake is allowed (section 3, Fakes). So a story climbs its layers without a turn of yours
+per merge. The deputy runs you, in its own session, when a story's last part is done, and when a
+part's scope, a contract or a new demand needs settling. A ready part holds the part in full, its
 story and demo, what it builds on, and each contract it is party to with its contract tests. The project's deputy copies it into its `PLAN.md` as an initiative
 part, and plans it under its existing rule for slices that span projects (`factory/README.md`,
 "Slices that span projects"). You must not write that entry or restate that rule: the deputy is the
@@ -236,7 +239,8 @@ and `remote` the human gives; the human creates the repository or runs `factory/
 ## 10. Status and reopening
 
 A deputy reports done, impossible, no longer needed and scope change on its initiative part's line
-in its own `PLAN.md`. Read the `PLAN.md` of each project with a part in flight, copy each new report
+in its own `PLAN.md`. Read the `PLAN.md` and `DONE.md` of each project with a part in flight (in its plan worktree,
+`../<repo>-plan`, when there is one: its commits reach `main` late), copy each new report
 into the ledger as STATUS, and route it to a consumer only on done, impossible or no longer needed
 of a part it depends on. An agreed part can be given back or changed only through a SCOPE message
 with a reason.

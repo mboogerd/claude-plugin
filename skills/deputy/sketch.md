@@ -45,8 +45,11 @@ A part that the decompose skill marks ready in `<collection>/initiatives/<slug>.
 `PLAN.md` as an entry `Initiative part: <slug> / <part>`, with the ledger's link, the part, its story
 and demo, what it builds on, and each contract it is party to with its contract tests, copied verbatim: the ledger is each contract's one home,
 and a paraphrase drifts from what the other project builds against. Plan it like any other work.
-You must not change the part's scope or one of its contracts on your own: send that question to the
-decomposer, because the other project builds on it. Write `done`, `impossible: <why>`, `no longer
+You must not change the part's scope or one of its contracts on your own, because the other project
+builds on it: run the decompose skill for that initiative in this session (`/decompose <slug>`) with
+the question, a new demand a team raised, the scope change, or a part that turned out impossible or
+no longer needed; it settles it in the ledger, and you
+come back here. Write `done`, `impossible: <why>`, `no longer
 needed: <why>` or `scope change: <what, why>` on the entry's line as soon as it holds: the
 decomposer learns only what that line says.
 
