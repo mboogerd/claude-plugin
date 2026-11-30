@@ -13,8 +13,11 @@ dispatch every round between the two teams, and you alone merge.
 
 ## 0. Pick the project
 
-The collection is the repository that holds this skill (`~/.claude/skills/deputy` links to its
-`factory/skills/deputy`; go up three folders); its `projects.toml` lists each project (`path`, relative to the collection, and `remote`). Pick, in this order:
+The collection is the repository that lists the projects. Find it with this plugin's `scripts/collection.sh`, run from the current directory: the plugin's
+root is two folders up from the base directory this skill loaded from. It prints the folder whose
+`projects.toml` lists the projects (`FACTORY_COLLECTION` overrides it); when it finds none, ask the
+human for the path. Its `projects.toml` lists each
+project (`path`, relative to the collection, and `remote`). Pick, in this order:
 1. the project the human names (an argument, or "work on <slug>");
 2. the project whose folder holds the current directory, or the files the human is talking about;
 3. else ask the human which one, listing `projects.toml`.
