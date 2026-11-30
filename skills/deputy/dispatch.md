@@ -1,0 +1,155 @@
+# Deputy: hand out a slice and dispatch a round
+
+Part of the deputy skill ([SKILL.md](SKILL.md)); read it when its step comes up. "Section n" means the section of that number in whichever deputy file holds it (see SKILL.md, "Read on demand").
+
+## 3. Hand out a slice
+
+### Who builds, who reviews
+
+Either team can run in either cloud: Anthropic's (a Claude routine, 4b) or OpenAI's (a Codex task,
+4c). Choose by these, in order:
+1. **In a cloud, never on the Mac.** It saves the human's machine; a check that needs a Mac goes to
+   CI instead (`README`, "Nothing runs on the Mac").
+2. **The reviewer is the other vendor.** A team must not review its own vendor's build, unless the
+   other vendor's side is down (4c, failure modes) or the project's config fixes the reviewer
+   (`[team]`, below, with its reason).
+3. **Codex builds more.** The human works in Claude all day, so spend more of the Codex
+   subscription: building costs more than reviewing, so Codex builds two slices in three. Look at
+   the builders of the last two slices you handed out, over all projects (the local state files,
+   section 0): if neither was Claude, Claude builds this one; else Codex does.
+4. **Your reasons beat the count**, written on the slice's line: a slice that needs Claude's
+   agents to build, a Codex side that is down (4c, failure modes), a project without `codex_env`.
+   With one side down for more than a working day, both teams run on the other, and you say so.
+
+**The team, per repository.** The rules above are the default team, with the factory's agents.
+A repository changes only what differs, in its `factory/config.toml`: `[team]` `builder =
+"codex"|"claude"` fixes the builder (its slices still count in rule 3), `reviewer =
+"claude"|"codex"` fixes the reviewer (it may then be the builder's vendor; say why in the config),
+and `[agents]` names other agent files for a role. Rules 1 and 4 hold for every repository.
+
+### Hand it out
+
+Its sketch must be on `origin/main` first (section 0). **Preflight before you dispatch.** Check what
+the build will run on, from the Mac, in a minute: every release or version the slice's CI pins
+exists and carries the interfaces the slice uses (a pin older than a merged interface change fails
+the gate); the builder's cloud has the toolchain and repositories (read its environment and the
+last task that built there; do not trust a plan note); the branch rulesets let the builder and you
+push and merge; any protected environment or required reviewer on the path is named. A failed check
+becomes a fix you make or a `Waiting on the human` item before the dispatch, never a failed build.
+(2026-11-29: S176 went red on a v0.1.0 pin, a false "Codex has no cargo" note rerouted two builds, and
+the v0.1.1 release waited on an environment reviewer nobody had named.) Then dispatch the build brief (section 4a) to the
+builder's side (4b or 4c). Then write the slice into the local state file (section 0): `in flight
+(cloud, builder <vendor>)`, the routine id or the Codex task URL. No plan PR. **One watcher for every slice in every project**, with Bash
+`run_in_background`: `<collection>/factory/scripts/watch-all.sh <state file> [<max seconds>] [<repo> ...]`
+(the collection's copy; the state file in your scratchpad, so it survives your restarts of it). It
+returns only on what needs you: a PR opened or closed, a new comment, a head whose subject is
+`DELIVERED`, `BLOCKED` or `<id> r<r>: answers`, or a PR's CI going from pending to all done; it
+prints one line per such slice. Start it again after each wake; never run a second one beside it.
+Give it `600` as `<max seconds>` while a Codex task runs: a Codex review shows only on its task
+page, so the watcher is then also your timer (S40 waited up to 30 minutes a round on `1800`; the
+human chose 10 minutes, 2026-11-25). A slice it does not list is a slice nobody watches:
+check the list against the local state file on each wake.
+
+### 4a. The briefs
+
+Fill each in and send it whole; a fresh session knows only its brief, the repository and the PR.
+
+**Build** (round 0, to the builder):
+```
+You are the build team for slice <id> of <owner/repo>: <story>. Follow .claude/skills/foreman/SKILL.md
+as a cloud build team (sections 1, 2, 4, 5). The sketch: factory/PLAN.md, "<id>". Work on branch
+slice/<id> from origin/main; push only that branch; open its PR against main; never merge, never
+arm auto-merge. The review team is <other vendor>; you will not hear from it in this session.
+<When it runs beside a slice whose interface it needs (section 1, item 3): Slice <x> (PR #<n>, branch
+slice/<x>) runs beside you: build against its interface as it is on that branch, add your files next
+to it, edit none of its files beyond a wiring line, and merge main into slice/<id> once it merges.>
+```
+
+**Review** (round `r`, to the reviewer):
+```
+You are the review lead for PR #<n> (<owner/repo>, branch slice/<id>), round <r>; the trend so far
+(blocking/polish per round): <trend, or "none">; reviewed sha: <sha, or "none">.
+Your whole job is below; this brief only fills it in.
+<Claude: post the review as one PR comment with your GitHub tools; if you have none, end with it as
+your final message. Codex: end with it as your final message.>
+
+<the text of review-lead.md, beside this skill, verbatim>
+```
+The lead's rules live only in [review-lead.md](review-lead.md), and travel in the brief: a cloud
+session loads no plugins, and no project keeps a copy that could go stale.
+
+**Answer** (round `r`, to the builder):
+```
+You are the build team for PR #<n> (<owner/repo>, branch slice/<id>). Review round <r> asks for
+changes: <link to the review comment>. Follow .claude/skills/foreman/SKILL.md section 6: answer
+every blocking finding (fixed in <sha> / disagree: <why>; polish only where it is cheap), <the
+deputy's rulings, if any>, run the touched tests and the gate, push once,
+last commit "<id> r<r>: answers" with one line per finding in its body. Never merge.
+```
+
+### 4b. Claude side: a routine
+
+Round 0 and each fresh round: a one-off routine (`RemoteTrigger`, action `create`):
+
+```json
+{"name": "<build|review|answer> <project> <id> r<r>", "run_once_at": "<now + 1 min, UTC, RFC3339>", "clear_mcp_connections": true,
+ "job_config": {"ccr": {"environment_id": "<config cloud_env>",
+  "session_context": {"model": "<config foreman_model>",
+   "sources": [{"git_repository": {"url": "https://github.com/<config repo>"}}],
+   "allowed_tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Agent", "SendMessage"]},
+  "events": [{"data": {"uuid": "<new lowercase uuid>", "session_id": "", "type": "user",
+   "parent_tool_use_id": null, "message": {"role": "user", "content": "<the brief>"}}}]}}}
+```
+
+One source only: with two, the session starts outside the project. **A new routine for every round**;
+never `update` and `run` an old one, which fires its old brief. The PR thread is the new session's
+memory. A Claude reviewer has the `Agent` tool for the three review subagents.
+
+**One writer per branch.** Before you start an answer or build routine on `slice/<id>`, check that no
+earlier session still writes it: `list_runs` on the slice's last Claude build or answer routine; if
+its session's `last_event_at` is under 20 minutes old, or the branch got a push after the review
+you are answering, that session is still at work. Wait for its push (the watcher) instead of starting
+a second writer. Two writers on one branch cost a whole run, as on S118 r1.
+
+### 4c. Codex side: the browser pane
+
+The Codex CLI cannot dispatch to the three-repository environment (openai/codex#50182), and computer
+use is not allowed. Use your built-in browser pane (`mcp__Claude_Browser__*`), signed in to
+chatgpt.com as the human:
+Every browser call costs a re-read of your whole context, so dispatch in two `browser_batch` calls,
+with no screenshots:
+1. A new task: `[navigate https://chatgpt.com/codex/cloud, computer wait 4, javascript_tool
+   "document.querySelector('main').innerText.slice(-400)"]`. The text must show the composer and the
+   chip with the config's `codex_env` (`watane`). Not `https://chatgpt.com/codex`: that is a
+   marketing page even when signed in. A follow-up to an existing task (an answer round to Codex):
+   navigate to its task URL instead.
+2. `[computer left_click on the composer ("Do anything" or "Ask for follow-up changes", found with
+   find), computer type <the brief>, computer key Return, computer wait 8, javascript_tool
+   "location.href"]`. The URL (`chatgpt.com/local/...` or `chatgpt.com/codex/tasks/...`) goes on
+   the slice's line.
+Only when the chip shows another environment: click it, press ↓, then → to expand **Cloud**, pick
+`codex_env`, and check the chip before step 2.
+
+Codex pushes and opens or updates the PR itself through its GitHub integration, as the human's
+account. That account is an admin, so no ruleset holds it to `slice/*`: only the brief does. After
+every Codex round, check where it pushed (`git ls-remote origin`, the PR's head branch); a push to
+`main` or another project's branch is a guard breach: stop the slice and tell the human at once.
+
+**Read a Codex result** on its task page with `get_page_text` (a review: its final message), and on
+the PR (a build or an answer: the push and the PR it opened or updated). A task that opened a second
+PR instead of updating the first: close the new one with a comment pointing at the first, and name
+the PR and branch in the next brief again.
+
+**Failure modes.**
+- *Signed out* (`/codex/cloud` shows a log-in button or redirects to a log-in page): never type a password or a
+  code. Ask the human to sign in in the pane (or to import the chatgpt.com cookie from their own
+  browser), put the slice under `Waiting on the human`, and hold its Codex rounds. A slice waiting
+  more than a working day for that: run its next round with Claude on both sides, and say so.
+- *The environment is missing from the picker*, or lacks this project's repository: do not create
+  or edit environments (an account setting). Ask the human to add the repository to `codex_env`,
+  and meanwhile build or review that slice with Claude.
+- *The pane is hidden* (`tabs_context`): ask the human to show it; the page still works hidden, but
+  read it as text, not by screenshot.
+- *The task fails or stops* (an error on its page, or no change for two timer rounds after it says
+  it is done): send the same brief once more as a new task; a second failure is a friction line, and
+  that round goes to Claude.
