@@ -1,6 +1,6 @@
 ---
 name: decompose
-description: Splits one intent of the human across the projects of this collection (projects.toml), on the Mac. Keeps the intent, the split into parts, the contracts between parts and the routing in a ledger file, initiatives/<slug>.md; consults each matched project briefly, settles who does what by their charters, and hands each agreed part to that project's deputy. Use when the user says "/decompose", or brings work that may need more than one project.
+description: Drives work across the projects of this collection (projects.toml) from desired end-user behaviour down, on the Mac. Splits the human's intent into stories, each demoable on a real app; traces each story's demands layer by layer to the primitives it needs; lands each demand where a charter covers it; ranks stories by the demand they build; and hands each story's parts, bottom-up, to the projects' deputies. Keeps it all in a ledger file, initiatives/<slug>.md. Use when the user says "/decompose", or brings work that may need more than one project.
 ---
 
 # /decompose [<initiative slug>]
@@ -32,8 +32,8 @@ human for the path. Call it home. Its
 `projects.toml` gives each
 project a charter (`owns`, `never`, `provides`, `consumes`) copied from the project's vision.
 
-You own the human's intent, the split into parts, the contracts between parts, the whole outcomes
-and the routing. You write three things: `initiatives/<slug>.md` (the ledger),
+You own the human's intent, its stories, the demands between layers, the split into parts, the
+contracts between parts, the order of the stories and the routing. You write three things: `initiatives/<slug>.md` (the ledger),
 `initiatives/FAILURES.md`, and the charter fields of `projects.toml`. You must not sketch slices,
 edit a project's `PLAN.md` or specs, or talk to build teams: each project's deputy owns those
 (the deputy skill of this plugin, `skills/deputy/SKILL.md`), and a second writer there changes its plan behind its back.
@@ -78,16 +78,50 @@ decisions that bind it, and must not get another project's design or internals: 
 agent and anchor it on another project's choices. When unsure whether the test holds, send a
 one-line pointer to the ledger instead of the full text.
 
-## 3. Match against the charters
+## 3. Stories, demands, landing and order
 
-Match the content of each message against every charter's `owns`, `never`, `provides` and
-`consumes`. You may read a full vision only to break a tie between two charters: a vision read for
-every message costs one read per project per message.
+You work from desired end-user behaviour down to the primitives it needs, never from primitives up,
+so that nothing is built that no real need asked for.
 
-- One `owns` line covers it: that project.
-- A `never` line covers it: not that project.
-- No `owns` line covers it, and it is no project's `never`: a gap (section 9).
-- Two projects' `owns` lines cover it, and their visions do not break the tie: an overlap (section 8).
+**Stories.** Split the intent into stories: one end-user behaviour each, which a person can be shown
+on a real app with a real UI ("Alice rates her backlog with two agents and sees where they split").
+Every story ends in that demo, to end users. A part that no story demos must not exist: a primitive
+is built in the story that first shows it working, never ahead of it, and never as a layer of
+foundations first.
+
+**Demands.** For each story, trace what it needs, top down, one layer at a time:
+1. The surface: the project whose charter `owns` the user-facing behaviour. Consult it with the story
+   (section 6). Its part is what it builds; each of its `NEED` lines is a demand on another project.
+2. Send each demand to its provider: first a project in the consumer's `consumes`, else one whose
+   `owns` or `provides` covers it. Consult that provider with the demands on it; its `NEED` lines are
+   demands one layer down.
+3. Repeat until a consult needs nothing new. A demand states what the consumer needs, in its own
+   words, and only as much as this story needs. Each agreed demand becomes a contract (section 5).
+
+**Landing.** A demand lands where one `owns` line covers it. A `never` line covers it: not that
+project. No `owns` line covers it and it is no project's `never`: a gap (section 9). Two projects'
+`owns` lines cover it and their visions do not break the tie: an overlap (section 8). You may read a
+full vision only to break a tie: a vision read for every demand costs one read per project per
+demand. Which subsystem of a project builds it is that project's deputy's call; when no subsystem's
+vision covers it, the deputy proposes a new subsystem to the human (deputy skill, `sketch.md`).
+Only the stories whose chain holds a gap, an overlap or a pending subsystem wait; the others go on.
+
+**Order.** A feature's demand is the number of wanted stories whose chain needs it. Rank the stories
+so that the next one is the story whose chain builds the most demand not yet built; on a tie, the
+one with the shorter chain. So the most-shared primitives come first, each inside a story that
+shows it working. Build one story at a time, end to end: its parts bottom-up, each only as far as
+this story needs, ending in its demo. The next story reuses what is built and extends it only as
+far as it needs. The next-ranked story may start beside the current one only when its chain touches
+no part in flight. Re-rank when a story is done, added or dropped.
+
+**Fakes.** Build on the real dependency: a consumer's part is ready when the provider's part for the
+same story has merged (section 7). A part may build on a fake of its provider only when both hold,
+and its line in the ledger says how:
+- need: a story needs the consumer before the provider exists, to test it in isolation, to
+  prototype it, or for a showcase that does not wait for the implementation. Without such a need,
+  do not fake: let the vertical slice deliver the provider first.
+- confidence: the contract has executable contract tests, owned by the provider; the fake passes
+  them; and the provider's part must pass them too. The story is done only on the real provider.
 
 ## 4. The routing line
 
@@ -107,22 +141,26 @@ kebab-case. You are its only writer, so it holds one version of the split.
 ```markdown
 # <initiative>
 ## Intent            the human's words verbatim, dated; each revision appended, none rewritten
-## Whole outcomes    2 to 5, each checkable by a person on the real programs, across all parts
-## Parts             project | part | charter line cited | status | slices
-## Contracts         id | provider | consumer | text | status: proposed / agreed / changed
+## Stories           rank | story: an end-user behaviour | demo: app and page | demand it builds | status
+## Parts             story | project | part | charter line cited | builds on | fake: no, or need + tests | status | slices
+## Demands           id | from part | to project | what the consumer needs, for which story | contract
+## Contracts         id | provider | consumer | text | contract tests | status: proposed / agreed / changed
 ## Decisions         binding more than one part; the reason; who decided
 ## Open questions    owner; waiting on whom
 ## Routing log       one line per message: class, recipients, form
 ```
 
-Each part must map to at least one whole outcome, because the outcomes keep the intent above the
-split; a whole outcome with no part is a coverage gap. After each turn that changed the ledger,
+Each part must belong to a story and trace to it through the Demands table, because the stories keep
+the intent above the split; a story with no part is a coverage gap. After each turn that changed the ledger,
 commit it by path (`git -C <home> commit initiatives/<slug>.md -m ...`) and push: projects'
 `PLAN.md` entries link it on GitHub, and another session may have edits in the home checkout.
 
 ## 6. Negotiation: one call round, one revision round
 
-Round 1, the call. For each matched project, start one consult: a fresh subagent (the `Agent`
+The rounds below are per layer: each provider gets its own two rounds on the demands made of it, so
+a deep chain costs rounds in proportion to its depth and never loops.
+
+Round 1, the call. For each project the story or a demand reaches, start one consult: a fresh subagent (the `Agent`
 tool) briefed to work from the project's folder. A session started in the project's folder is
 better, because it loads the project's `CLAUDE.md` itself; in this version you need not start one.
 The consult knows only its brief, so send it whole:
@@ -132,6 +170,8 @@ You are the consult for project <name> on initiative "<slug>". Work from <absolu
 anything else read its AGENTS.md, then its vision <vision path>. Its charter (projects.toml): <owns,
 never, provides, consumes>. Change no file.
 Intent, in the human's words: <verbatim>
+The story and its demo: <text>
+The demands on you from the layer above: <id and full text of each>
 The whole split, one line per part: <lines>
 Your part in full: <text>
 The contracts you are party to: <id and full text of each>
@@ -141,7 +181,7 @@ ACCEPT <part>: "<line>"
 NARROW <part> -> <what stays>; remainder -> <where>: "<line>"
 WIDEN <claim>: "<line>"
 DECLINE <part>: "<a never line>" or "no owns line covers it"
-NEED <contract>: what you need from another part
+NEED <demand>: what you need from another project for this story, no more
 End after this reply.
 ```
 
@@ -160,13 +200,14 @@ and to no other, one more consult each. Settle each item by these rules:
   you record why under Decisions.
 
 After round 2 every unsettled item goes to the human (section 8). There must be no third round:
-a third round adds cost, not arguments. Parts that do not depend on an open item go on to hand-off
-(section 7) meanwhile.
+a third round adds cost, not arguments. Stories whose chain does not depend on an open
+item go on to hand-off (section 7) meanwhile.
 
 ## 7. Hand-off to the project's deputy
 
-When a part is agreed, mark it ready in the ledger with the part in full, its whole outcomes, and
-each contract it is party to. The project's deputy copies it into its `PLAN.md` as an initiative
+Hand off a story's parts bottom-up. Mark a part ready when it is agreed and the parts it builds on
+have merged, or when its fake is allowed (section 3, Fakes). A ready part holds the part in full, its
+story and demo, what it builds on, and each contract it is party to with its contract tests. The project's deputy copies it into its `PLAN.md` as an initiative
 part, and plans it under its existing rule for slices that span projects (`factory/README.md`,
 "Slices that span projects"). You must not write that entry or restate that rule: the deputy is the
 only writer of `PLAN.md`, and the rule has one home. If a deputy session for that project runs on this Mac, you may wake it with `SendMessage` and the
@@ -204,14 +245,16 @@ You must reopen the affected parts when any of these holds, because the agreed s
 covers the intent:
 - a message matches a charter that is not yet in the initiative;
 - a message contradicts an agreed contract or decision;
-- a whole outcome has no part;
+- a story has no part, or a demand no contract;
 - a project gives back its part, or reports it impossible or no longer needed;
 - a part is in flight without a merged slice past the elapsed-time signal of `factory/README.md`,
   "Time and value".
 
-Reopening reopens only the parts whose coverage moves, with the same limit of two rounds. When the
-last part is done, check each whole outcome against the parts' done lines: an outcome no done part
-shows reopens as a gap; when all hold, mark the initiative done and tell the human in one line.
+Reopening reopens only the parts whose coverage moves, with the same limit of two rounds per layer.
+A new demand that comes up during a build enters the trace at its own edge (section 3); it does not
+reopen the rest. A story is done when its demo runs on the real stack, with its real UI, checked by
+a person or the user-sim; then re-rank (section 3). When the last story is done, mark the
+initiative done and tell the human in one line.
 
 ## 11. The failure log
 

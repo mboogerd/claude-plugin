@@ -92,22 +92,26 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
    deliberation calls to Codex (section 5; `README`, "Nothing runs on the Mac").
 2. **Lanes by area.** Fill the target from these lanes, so that one blocked chain never empties the
    factory; keep one sketch ahead in each lane:
-   - the main line: the next step of the order of work in each active project;
+   - the main line: the next ready initiative part, in its story's rank in the ledger (decompose,
+     section 3), then the next step of the order of work in each active project;
    - upkeep: one standing upkeep slice per active project while it has open `upkeep` or `flaky` issues (section 2);
-   - consumer halves: a project's slice that uses another project's interface, built against that
-     interface as written, with a fake, beside the provider's slice (section 2).
+   - consumer halves: a project's slice built on a fake of another project's interface, beside the
+     provider's slice, only where its initiative part's ledger line allows the fake: a need for it
+     and contract tests the fake passes (decompose, section 3, Fakes). Without that, the consumer
+     waits for the real provider (section 2).
    Pick the sketches of the lanes so that their `Touches` do not overlap.
    **When the next step is blocked, look for the most valuable move the vision allows before falling
-   back to upkeep:** the parts of it that don't wait (a design slice, a spike, a fake for the missing
-   piece) or the next priority whose files don't overlap. Designing or probing a later outcome changes
+   back to upkeep:** the parts of it that don't wait (a design slice, a spike, or a fake that the
+   Fakes rule allows) or the next priority whose files don't overlap. Designing or probing a later outcome changes
    no priority; only building it ahead of a higher one does, and that is the human's call.
 3. Hand out a sketched slice when it edits no file that a slice in flight in the same project edits
    (section 3). Each sketch lists the folders it touches under `Touches`; once the foreman's briefs
-   are on `slice/<id>`, their `## Files` say it exactly. **A dependent slice does not wait for the merge:**
-   when the next slice of a chain needs an interface that a slice in flight is building, hand it out
-   as soon as that slice's branch holds a first version of the interface (pushed code, not only the
-   spec), even while its review may still change details. Until then it waits, or, for another
-   project's interface, takes the consumer-half lane on a fake. It builds against the interface as
+   are on `slice/<id>`, their `## Files` say it exactly. **A dependent slice builds on the realized
+   dependency:** when the next slice of a chain needs an interface that a slice in flight is
+   building, hand it out once that slice has merged, or once its branch holds the interface and it
+   passes the interface's contract tests (pushed code that works, not only the spec), even while its
+   review may still change details. Until then it waits and the lanes take other work, or, where the
+   ledger allows it, takes the consumer-half lane on a fake. It builds against the interface as
    it stands on that branch, adds its own files next to it, edits none of that slice's files beyond a
    wiring line, and merges `main` once that slice merges, adapting to what review changed (the build
    brief says so). Two slices editing the same file stay forbidden.

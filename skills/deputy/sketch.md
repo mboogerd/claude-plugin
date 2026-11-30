@@ -29,14 +29,21 @@ gates on watane's main line surfaced one after another, each about a day after t
 and most were already in the spec's door table.)
 
 A story that needs another project too (a client and the service part it needs) becomes one
-slice per project, with the interface between them written the same in both sketches. Hand out
-the provider's slice first, and the consumer's beside it, not after it: its sketch says how it fakes
-the provider until that merges, and its last task runs its outcomes on the real provider once it has
-(`README`, "Slices that span projects"). Only a consumer that cannot be faked waits.
+slice per project, with the interface between them written the same in both sketches, with its
+contract tests. Hand out the provider's slice first, and the consumer's when the provider has merged
+or its branch passes the contract tests (section 1, step 3): the consumer builds on the real
+dependency. It builds on a fake beside the provider only when its ledger line allows it (decompose,
+section 3, Fakes: a need, and contract tests the fake passes); its last task then runs its outcomes
+on the real provider (`README`, "Slices that span projects").
+
+**A part no subsystem covers.** When a slice's work matches no subsystem's VISION in the project,
+do not widen one: propose a new subsystem to the human (questions, rung 3), with a draft VISION (why,
+owns, never), the nearest subsystem, and why it does not fit. Sketch no build slice on it until the
+human approves. Only the story that needs it waits; tell the decomposer on the part's line.
 
 A part that the decompose skill marks ready in `<collection>/initiatives/<slug>.md` enters
-`PLAN.md` as an entry `Initiative part: <slug> / <part>`, with the ledger's link, the part, its whole
-outcomes, and each contract it is party to copied verbatim: the ledger is each contract's one home,
+`PLAN.md` as an entry `Initiative part: <slug> / <part>`, with the ledger's link, the part, its story
+and demo, what it builds on, and each contract it is party to with its contract tests, copied verbatim: the ledger is each contract's one home,
 and a paraphrase drifts from what the other project builds against. Plan it like any other work.
 You must not change the part's scope or one of its contracts on your own: send that question to the
 decomposer, because the other project builds on it. Write `done`, `impossible: <why>`, `no longer
