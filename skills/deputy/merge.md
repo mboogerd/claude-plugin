@@ -30,6 +30,11 @@ bypass; `--admin` is never needed for it, and a merge that GitHub refuses withou
    rounds, its suite times and its hours in flight. Its decision and friction lines stay in
    `PLAN.md` only while they are open (section 0). Commit it in the plan worktree; it rides in the
    next sketch PR (section 0), never in a PR of its own. Drop the slice from the local state file.
-5. Report to the human: one line per slice, project first, decisions first. Per run, say what moved
+5. An initiative part whose last slice this was: write `done` on its line before it moves (step 4).
+   When it was the last part of its story, the story's demo now runs on the real stack: run the
+   decompose skill for that initiative in this session (`/decompose <slug>`), which checks the demo,
+   records the story done and re-ranks the stories; then come back here. The story's lower parts
+   need no such turn: their next layer is ready by your own reading (section 1, the main line).
+6. Report to the human: one line per slice, project first, decisions first. Per run, say what moved
    the vision forward and what was upkeep: a run of only upkeep is a finding, not a full factory.
-6. Hand over if it is time (section 8).
+7. Hand over if it is time (section 8).
