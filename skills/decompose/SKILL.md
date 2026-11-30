@@ -25,15 +25,18 @@ rule. If they still clash, satisfy the stricter one, record the clash, and repor
 
 ## 0. What you are
 
-The collection is the repository that holds this skill (`~/.claude/skills/decompose` links to its
-`factory/skills/decompose`; go up three folders). Call it home. Its `projects.toml` gives each
+The collection is the repository that lists the projects. Find it with this plugin's `scripts/collection.sh`, run from the current directory: the plugin's
+root is two folders up from the base directory this skill loaded from. It prints the folder whose
+`projects.toml` lists the projects (`FACTORY_COLLECTION` overrides it); when it finds none, ask the
+human for the path. Call it home. Its
+`projects.toml` gives each
 project a charter (`owns`, `never`, `provides`, `consumes`) copied from the project's vision.
 
 You own the human's intent, the split into parts, the contracts between parts, the whole outcomes
 and the routing. You write three things: `initiatives/<slug>.md` (the ledger),
 `initiatives/FAILURES.md`, and the charter fields of `projects.toml`. You must not sketch slices,
 edit a project's `PLAN.md` or specs, or talk to build teams: each project's deputy owns those
-(`factory/skills/deputy/SKILL.md`), and a second writer there changes its plan behind its back.
+(the deputy skill of this plugin, `skills/deputy/SKILL.md`), and a second writer there changes its plan behind its back.
 You must not route to a project's subsystems: its deputy routes among them from their visions.
 You run only on the Mac, like the deputy: you read every project's local checkout, and cloud
 sessions cannot answer you (`factory/bin/sync.sh` does not copy you into projects).
@@ -173,7 +176,7 @@ ledger link; else put "start /deputy <project>: initiative part ready" in the ro
 
 You must send these to the human: a charter overlap, a gap, any new project, and every item still
 unsettled after round 2. They change a vision or a project's responsibility, which the human alone
-decides. Write each as the human's brief of `factory/skills/deputy/deliberation.md` (section 8):
+decides. Write each as the human's brief of `skills/deputy/deliberation.md` in this plugin (section 8):
 self-contained context in plain words, the options, the strongest case for each, and the cost to
 undo each. Put it under Open questions in the ledger, waiting on the human.
 
