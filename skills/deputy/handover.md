@@ -18,7 +18,8 @@ merge:
    becomes a proposal to the human for a spec rule or a ladder change, since it marks a missing rule.
 1. Write `## Deputy handover` at the top of each project's local state file (section 0), with no
    commit and no PR: for each slice in flight, its id, builder and
-   reviewer, the routine ids, Codex task URLs or session id, PR, round, and what you wait on; questions you sent and their state; what you decided but
+   reviewer, the routine ids, Codex task URLs or session id, PR, round, and what you wait on; questions you sent and their state; each message you received and did not finish acting on,
+   verbatim, with its sender's `local_...` id; what you decided but
    did not yet write down. A wait that is a claim (section 5, "Blocked is a claim") names its
    evidence issue `#n`, not only its conclusion. Commit what piled up in the plan worktree (section
    0), but do not push it: the next deputy sends it with the next sketch.
@@ -41,8 +42,14 @@ merge:
 3. Stop your background watchers (`TaskStop`), tell the human in one line which session now runs the
    factory, and end your turn. **Do not clear yourself.** The human keeps the last three deputies'
    transcripts readable in the app (2026-11-26): the next deputy of the rotation after the one you
-   woke clears you when it hands over to you. If you are woken again before then, reply only
-   `Handed over to <title>.` and do nothing else; your context is out of date.
+   woke clears you when it hands over to you. If you are woken again before then, your context is out
+   of date, so act on nothing yourself. If the message is the human's or another session's and not
+   one of the rotation's own two handover messages, forward it verbatim with `SendMessage` to the
+   deputy you handed over to, headed `Forwarded from <sender title> (<sender local_... id>):`, and
+   reply to the sender `Handed over to <title>; forwarded your message there.` Never ask the sender
+   to resend: the sender is often another session that must then chase the rotation, and on
+   2026-12-01 a decision the human had approved went through three deputies before one read it.
+   The deputy you forward to forwards it on in the same way if it too has handed over.
 
 Taking over (a message from the previous deputy of the rotation, usually into an empty context):
 first get the latest plugin. A clear does not reload plugins, and a slash command such as

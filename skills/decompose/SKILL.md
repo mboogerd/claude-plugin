@@ -107,8 +107,10 @@ vision covers it, the deputy proposes a new subsystem to the human (deputy skill
 Only the stories whose chain holds a gap, an overlap or a pending subsystem wait; the others go on.
 
 **Order.** A feature's demand is the number of wanted stories whose chain needs it. Rank the stories
-so that the next one is the story whose chain builds the most demand not yet built; on a tie, the
-one with the shorter chain. So the most-shared primitives come first, each inside a story that
+by the demand of the first feature each one builds that is not yet built (its lowest part not
+done), highest first; on a tie, the story with the shorter chain. Do not sum demand over a whole
+chain: the story that touches every layer would then always come first and build all layers at
+once. So the most-shared primitives come first, each inside a story that
 shows it working. Build one story at a time, end to end: its parts bottom-up, each only as far as
 this story needs, ending in its demo. The next story reuses what is built and extends it only as
 far as it needs. The next-ranked story may start beside the current one only when its chain touches
@@ -234,7 +236,11 @@ existing project, because that widens a charter the human did not change. Propos
 
 You must have the human's approval before a new project enters `projects.toml`: it adds a
 responsibility to the collection. On approval, add it with `status = "incubating"` and the `path`
-and `remote` the human gives; the human creates the repository or runs `factory/bin/adopt.sh`.
+and `remote` the human gives; the human creates the repository or runs `factory/bin/adopt.sh`. In
+the same turn, trace the new project's first stories into a ledger (a new one, or the initiative
+that asked for it): a project with a charter and no ledger part gets no slice from any deputy.
+When the human adopts projects without you, the deputy runs you for them (deputy skill, the main
+line).
 
 ## 10. Status and reopening
 
