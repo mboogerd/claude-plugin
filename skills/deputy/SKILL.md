@@ -100,7 +100,12 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
      allows its fake. You work this out yourself, with no decompose turn, and copy a ready part into
      `PLAN.md` (sketch.md), so a story climbs its layers one merge at a time. When an initiative still
      has stories to build but none of its parts is ready or in flight, run `/decompose <slug>` in this
-     session to trace and hand off the next story;
+     session to trace and hand off the next story. Re-read `projects.toml` on each wake too: a
+     project that is `active` or `incubating`, has no part in any ledger and no step of its own
+     order of work in `PLAN.md` is not idle but untraced. Run `/decompose` for it in this session
+     (the slug its vision's order of work names, or a new one), so that a newly adopted project gets
+     its first stories; on 2026-11-30 five adopted projects sat a day with no slice because no rule
+     opened their first ledger;
    - upkeep: one standing upkeep slice per active project while it has open `upkeep` or `flaky` issues (section 2);
    - consumer halves: a project's slice built on a fake of another project's interface, beside the
      provider's slice, only where its initiative part's ledger line allows the fake: a need for it
