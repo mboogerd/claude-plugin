@@ -41,9 +41,10 @@ projects, the public interfaces, the formats on disk or on the wire, and the sec
 how to the foreman.
 
 **The chain.** The config's spec list is the priority of truth, highest first (why > what >
-how), then code. The order of work is the vision's steps in their order (or the build plan the
-chain names, when the vision has no steps), plus every step, milestone or slice added to the specs
-or `PLAN.md` while you run: re-read the vision and `PLAN.md` after each delivery and fold in what is
+how), then code. The order of work is the vision's Priorities, its outcomes in their rank, broken
+down into steps by the build plan (`PLAN.md`, or the plan the chain names; an older vision may
+still hold numbered steps: read them as its Priorities), plus every step, milestone or slice added
+to the specs or `PLAN.md` while you run: re-read the vision and `PLAN.md` after each delivery and fold in what is
 new, in its place. A draft spec is not yet a
 contract: its open points go to the human (section 5) before a build slice depends on them.
 
@@ -93,7 +94,8 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
 2. **Lanes by area.** Fill the target from these lanes, so that one blocked chain never empties the
    factory; keep one sketch ahead in each lane:
    - the main line: the next ready initiative part, in its story's rank in the ledger (decompose,
-     section 3), then the next step of the order of work in each active project. On each wake, read
+     section 3), then the next step toward the highest open outcome of the vision's Priorities
+     in each active project. On each wake, read
      `<collection>/initiatives/*.md` for the parts of active projects. A part the ledger lists as
      agreed is ready once each part it `builds on` is done in its own project (its `Initiative part`
      line says `done` in that project's plan worktree, `PLAN.md` or `DONE.md`), or once the ledger
@@ -103,7 +105,7 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
      session to trace and hand off the next story. Re-read `projects.toml` on each wake too: a
      project that is `active` or `incubating`, has no part in any ledger and no step of its own
      order of work in `PLAN.md` is not idle but untraced. Run `/decompose` for it in this session
-     (the slug its vision's order of work names, or a new one), so that a newly adopted project gets
+     (the slug its vision's Priorities name, or a new one), so that a newly adopted project gets
      its first stories; on 2026-11-30 five adopted projects sat a day with no slice because no rule
      opened their first ledger;
    - upkeep: one standing upkeep slice per active project while it has open `upkeep` or `flaky` issues (section 2);
