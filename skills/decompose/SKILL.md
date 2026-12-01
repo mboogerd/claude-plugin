@@ -97,6 +97,10 @@ foundations first.
    demands one layer down.
 3. Repeat until a consult needs nothing new. A demand states what the consumer needs, in its own
    words, and only as much as this story needs. Each agreed demand becomes a contract (section 5).
+   A demand and a part state the need, never the mechanism: no named field, mark, file format,
+   table or "X unchanged" clause. The provider's deputy designs how, and a mechanism written here
+   anchors every later design (2026-12-01: P11's "a pkg manifest mark" and "Host unchanged"
+   anchored D005; the human then chose a judge mod reached through a grant).
 
 **Landing.** A demand lands where one `owns` line covers it. A `never` line covers it: not that
 project. No `owns` line covers it and it is no project's `never`: a gap (section 9). Two projects'

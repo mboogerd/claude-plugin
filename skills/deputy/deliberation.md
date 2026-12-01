@@ -79,6 +79,9 @@ evidence. Blind agreement, and a dissenter's steelman that added no diagnostic c
 ## 5. Guards
 
 - Give both sides the clauses verbatim, never your paraphrase: a paraphrase carries your reading.
+- Clauses come from the contracts (`VISION`, `FUNCTIONAL`, `TECHNICAL`, decisions, `Human answers`),
+  never from an initiative ledger's description of how a part is built: that text is a sketch, and
+  quoting it as a clause makes both sides treat a guess as a constraint (D005, 2026-12-01).
 - The prompt to Codex must not say which option you prefer or that you are the deputy: an authority
   cue makes the counterpart defer.
 - Do not settle a fact by agreement: send it to a probe task or a test, since a premise both models
