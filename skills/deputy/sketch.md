@@ -28,6 +28,12 @@ ask them in one batch. Do not wait until the slice is sketched. (2026-11-25 to 1
 gates on watane's main line surfaced one after another, each about a day after the last answer,
 and most were already in the spec's door table.)
 
+**A release is never gated on a Mac test.** After each release, a full local Mac test with the real
+providers goes under `Waiting on the human` as `After release: Mac test <version>`, marked non-blocking.
+Collect its results whenever it has run, and turn each failure into an issue or a fix slice. No slice,
+merge or release waits for it (the human, 2026-11-30: it "shouldn't block anything from making further
+progress").
+
 A story that needs another project too (a client and the service part it needs) becomes one
 slice per project, with the interface between them written the same in both sketches, with its
 contract tests. Hand out the provider's slice first, and the consumer's when the provider has merged
