@@ -15,6 +15,7 @@ Update after a push: `claude plugin marketplace update mboogerd && claude plugin
 
 - `skills/`: one folder per skill.
 - `agents/`: subagent definitions (none yet).
-- `scripts/`: `spec-lint.sh` and `spec-quotes.sh`, used by the spec skills. The watane-mods factory's
-  `sync.sh` copies `foreman`, the `spec-*` skills and these scripts from a checkout of this repo into
+- `scripts/`: `spec-lint.sh` and `spec-quotes.sh`, used by the spec skills, and `spec-trace.sh`, the
+  requirement trace the deputy runs on every wake (`scripts/test/spec-trace.test.sh` checks it). The
+  watane-mods factory's `sync.sh` copies `foreman`, the `spec-*` skills and these scripts from a checkout of this repo into
   each project, because cloud sessions load no plugins.
