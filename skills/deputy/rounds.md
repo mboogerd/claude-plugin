@@ -41,8 +41,8 @@ You weigh that call against the vision and functional spec, which you know bette
   protect against can reach it too), and when a finding class comes back after one fix and the
   vision does not promise it. Security and boundary findings are never polish, but they can be
   accepted: you accept an out-of-scope one yourself (the spec already decided it); any other only
-  when it is cheap to undo and outside what the vision promises, else it goes to the human
-  (section 5). Each accepted risk gets one line where its spec records what is not
+  when the vision does not promise it and the security test (section 5) passes, else it goes to
+  the human. Each accepted risk gets one line where its spec records what is not
   protected or not done, and once under `New accepted risks` in your report to the human.
 - **Stalled**: the blocking count is not falling, the same finding came back twice, or blocking
   findings sit in the same file or mechanism two rounds running, or in code the last answer added
@@ -59,7 +59,8 @@ You weigh that call against the vision and functional spec, which you know bette
   slice's line, put the dropped part in an `upkeep` issue or the next slice's sketch, and list it once
   under `Cuts` in your report; the human may veto it, and the undo is that follow-up slice. Do not
   wait for the human: a cut held overnight costs a night. Ask first (section 5) only when the cut
-  drops something a vision document promises or weakens a security check.
+  drops something a vision document promises or relaxes a security check that the security test
+  (section 5) sends to the human.
 - **Waiting is no reason for a round.** A slice that waits on another (a provider, a merge) gets
   no round because "it waits anyway": every round costs agents and the human's reading. Leave it
   approved-pending or held, and spend the rounds on the next slice.

@@ -11,13 +11,30 @@ its slice. The protocol, the record and the human's brief are in [`deliberation.
 **Classify first** (in your head for rung 1, in the record for rungs 2 and 3), by facts: a model's
 stated confidence is no signal, since models state 80 to 100% and are overconfident.
 - Door H (the human's only): a change to a VISION document at any level (a goal, a boundary, a
-  non-goal, a trade-off, the Priorities); a weaker security check or boundary (the config's `boundaries`);
-  deleting data a person made or that cannot be restored; an act outside the repositories
-  (publishing, a message to a person, money, an account); a new or archived project. Door C (costly
-  to undo): an interface between parts or projects; a public interface (CLI, API, a file a person
-  edits); a format on disk or on the wire; any other change to a security boundary; a dependency
-  hard to leave (a protocol, a storage engine, a licence); a FUNCTIONAL change that narrows what a
-  person can do. Door none: the rest.
+  non-goal, a trade-off, the Priorities); a security relaxation that the security test below sends
+  to the human; deleting data a person made or that cannot be restored; an act outside the
+  repositories (publishing, a message to a person, money, an account); a new or archived project.
+  Door C (costly to undo): an interface between parts or projects; a public interface (CLI, API, a
+  file a person edits); a format on disk or on the wire; any other change to a security boundary,
+  a relaxation that passes the security test included; a dependency hard to leave (a protocol, a
+  storage engine, a licence); a FUNCTIONAL change that narrows what a person can do. Door none: the
+  rest.
+- **The security test**, for any change that weakens, narrows or skips a security check, or edits a
+  line of the security section (the config's `boundaries`, "Not protected" lines too). Answer three
+  questions, each with the clause or test that shows it; a guess is no answer, so read the security
+  section and the code first, and answer yes to a question still open after that:
+  1. Live data: can anyone read, write or speak for data a person made, a secret, a key or a
+     person's voice, that they could not reach before?
+  2. Boundary: does an attacker that the security section names reach an asset it could not reach
+     before, or does an asset, attacker or boundary leave that section, or does a "Not protected"
+     line widen to cover live data?
+  3. Undo: is it hard to undo? A revert does not restore the old check, or what it wrote stays
+     behind unmarked (no stamp, no separate space), is read by a peer or through a format, or is
+     published.
+  Any yes: Door H, the human decides. All no: the deputy decides at rung 2, as a Door C issue; the
+  `Deputy decisions` line starts `security:` and holds the check relaxed (clause quoted), the three
+  answers with their evidence, and `undo: <how>`, so your next report lists it once, first. The
+  slice that builds it touches a boundary, so the adversary attacks it (foreman, section 3).
 - Fit: the clauses it follows (document and section) and every clause at any level against it.
   Before you write "none against", search each level of the chain for its terms: memory misses clauses.
 - Kind: judgement (a trade-off the specs leave open), fact (measurable) or rule (a clause decides it).
