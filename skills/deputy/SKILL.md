@@ -43,10 +43,21 @@ how to the foreman.
 **The chain.** The config's spec list is the priority of truth, highest first (why > what >
 how), then code. The order of work is the vision's Priorities, its outcomes in their rank, broken
 down into steps by the build plan (`PLAN.md`, or the plan the chain names; an older vision may
-still hold numbered steps: read them as its Priorities), plus every step, milestone or slice added
-to the specs or `PLAN.md` while you run: re-read the vision and `PLAN.md` after each delivery and fold in what is
-new, in its place. A draft spec is not yet a
-contract: its open points go to the human (section 5) before a build slice depends on them.
+still hold numbered steps: read them as its Priorities), plus every slice added to `PLAN.md` while
+you run. A draft spec is not yet a contract: its open points go to the human (section 5) before a
+build slice depends on them.
+
+**Every requirement gets a place: the trace finds them, not your rereading.** A requirement merged
+into a FUNCTIONAL document is seen only if something looks for it. On every wake, for each active
+project, run this plugin's `scripts/spec-trace.sh --open --issues --since <trace sha> --ledgers
+<collection>/initiatives --slug <project> "$P"` on `origin/main` (`<trace sha>` from your local
+state file; none yet: leave out `--since`). It lists each requirement that nothing carries:
+`untraced` (no test, sketch outcome, ledger part or open `requirement` or `upkeep` issue cites
+it), `changed` (its definition changed since that sha and nothing plans it again) and `claimed` (a
+done record claims it, no test names it). Give each one a place in the same wake, before you sketch
+anything else (sketch.md, "Trace"), then write `trace <origin/main sha>` to the state file. A
+requirement waits for its rank, but it is never lost: an empty `--open` trace means every
+requirement in the specs is built (a test names it) or planned.
 
 **Your state lives in two places.** Every deputy of the rotation runs on this Mac, so what only
 deputies read stays local. Only what a cloud team or the human reads goes to `main`. Each plan PR
@@ -56,8 +67,8 @@ across three repos (about 7 per slice). The human stopped that (2026-11-29).
 - **`~/.claude/deputy/<project>.md`** is local and never committed. It holds how each slice is in
   flight: builder, reviewer, routine id, Codex task URL or session id, PR, round, what you wait on,
   since when, and the round-4 check-ins (section 5). It also holds the last builders you handed out
-  (rule 3) and `## Deputy handover` (section 8). Edit it freely, with no commit. Create it when it is
-  missing.
+  (rule 3), `trace <sha>` (the commit the last trace ran on) and `## Deputy handover` (section 8).
+  Edit it freely, with no commit. Create it when it is missing.
 - **`$P/factory/PLAN.md` and `factory/DONE.md`** are on `main`. You alone edit them, and only in a
   plan worktree (`git -C "$P" worktree add ../<repo>-plan -B plan/next origin/main` once, then reuse
   it). Never edit them in the main checkout, where the human and others work. Commit there by path,
@@ -95,7 +106,8 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
    factory; keep one sketch ahead in each lane:
    - the main line: the next ready initiative part, in its story's rank in the ledger (decompose,
      section 3), then the next step toward the highest open outcome of the vision's Priorities
-     in each active project. On each wake, read
+     in each active project; a traced requirement ranks with the highest outcome its area serves
+     (sketch.md, "Trace"). On each wake, read
      `<collection>/initiatives/*.md` for the parts of active projects. A part the ledger lists as
      agreed is ready once each part it `builds on` is done in its own project (its `Initiative part`
      line says `done` in that project's plan worktree, `PLAN.md` or `DONE.md`), or once the ledger
@@ -142,7 +154,7 @@ then; once read in this context, do not read it again. Section numbers stay the 
 
 | When | Read |
 |---|---|
-| You sketch a slice, or scan gates ahead (section 2) | [sketch.md](sketch.md) |
+| You sketch a slice, scan gates ahead, or the trace lists a requirement (section 2) | [sketch.md](sketch.md) |
 | You hand out a slice, dispatch any brief, open Codex, or start the watcher (sections 3, 4a to 4c) | [dispatch.md](dispatch.md) |
 | A review verdict, a new answer head or a `BLOCKED` comes back (section 4) | [rounds.md](rounds.md) |
 | A team or you face a question (section 5) | [questions.md](questions.md), then [deliberation.md](deliberation.md) for rungs 2 and 3 |

@@ -112,7 +112,8 @@ Only the stories whose chain holds a gap, an overlap or a pending subsystem wait
 
 **Order.** A feature's demand is the number of wanted stories whose chain needs it. Rank the stories
 by the demand of the first feature each one builds that is not yet built (its lowest part not
-done), highest first; on a tie, the story with the shorter chain. Do not sum demand over a whole
+done, or a requirement it needs that its project's trace, `scripts/spec-trace.sh`, does not show
+`built`), highest first; on a tie, the story with the shorter chain. Do not sum demand over a whole
 chain: the story that touches every layer would then always come first and build all layers at
 once. So the most-shared primitives come first, each inside a story that
 shows it working. Build one story at a time, end to end: its parts bottom-up, each only as far as
@@ -215,7 +216,10 @@ Hand off a story's parts bottom-up. Mark a part agreed with what it builds on: t
 ledger on every wake and hands out a part itself once each part it builds on is done in its project,
 or once its fake is allowed (section 3, Fakes). So a story climbs its layers without a turn of yours
 per merge. The deputy runs you, in its own session, when a story's last part is done, and when a
-part's scope, a contract or a new demand needs settling. A ready part holds the part in full, its
+part's scope, a contract or a new demand needs settling. A requirement merged into one project's
+FUNCTIONAL that needs another project too reaches you this way: its deputy's trace finds it
+(deputy `sketch.md`, "Trace"), and you place it as a new demand. A part's row names the requirement
+ids it delivers, so that the trace counts them as planned. A ready part holds the part in full, its
 story and demo, what it builds on, and each contract it is party to with its contract tests. The project's deputy copies it into its `PLAN.md` as an initiative
 part, and plans it under its existing rule for slices that span projects (`factory/README.md`,
 "Slices that span projects"). You must not write that entry or restate that rule: the deputy is the

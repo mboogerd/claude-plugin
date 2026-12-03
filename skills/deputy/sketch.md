@@ -9,13 +9,46 @@ and sees Y", "authorization", "offline sync"). Say what and why, not how: the fo
 consequences for the architecture and cuts the tasks (`foreman`, section 1). Before you sketch, run
 the `spec-check` skill on the documents the slice touches: a contradiction left in them comes back
 as a question in every round. Note `spec-check <sha>` in `PLAN.md`: the next run checks the diff from there. In `PLAN.md` a sketch holds:
-- the story or capability, and 2 to 5 outcomes that a user-sim can check on the real programs;
+- the story or capability, and 2 to 5 outcomes that a user-sim can check on the real programs,
+  as a numbered list; each outcome cites the requirement ids it delivers (`F-RAT-3`, or `F-PAG-1 to
+  3, 8`). The trace reads only numbered outcomes, so a constraint line that says an id is left
+  out keeps it untraced, which is what you want;
 - the parts it touches (`Touches`: folders, as far as you can tell), and each interface with
   another project or the public that it creates or changes;
 - constraints: what it may fake or stub, what it leaves out, decisions already taken;
 - for a fix or a flake: what it protects (*guard*, *core* or *polish*);
 - `deputy compares` when it changes a page or UI that has a design: you compare it before you merge;
 - each outcome that only a Mac or hardware can check, and the CI job that will check it.
+
+**Trace: every requirement gets a place.** `scripts/spec-trace.sh` (SKILL.md, "The chain") lists the
+requirements that nothing carries yet. Give each one its place in this order, in the same wake:
+1. `changed` or `untraced`, and a sketch or a ready initiative part already covers its area and
+   folders: add it to that sketch's outcomes, citing its id. A slice in flight is not re-scoped; the
+   next sketch of that lane takes it.
+2. It needs another project too (an interface it lacks, a part of a story): run `/decompose` for
+   it, as for a new demand; the ledger places it.
+3. Else it joins its project's main line at the rank of the highest Priorities outcome its area
+   serves: its area's `serves` line names goals, and the vision's Priorities name the outcomes
+   those goals build. Sketch it when that rank comes up, together with the other requirements of
+   its area that wait, so that the slice is one capability of the right size (below). Until then,
+   one open issue per area holds the ids that wait for it ("build <ids>", labelled `requirement`),
+   so the next trace counts them as planned and does not list them again.
+4. You think it should not be built (no longer wanted, against a Trade-off, too costly for what it
+   serves): that is a spec question, never a silent skip. Propose moving it under `Later` or
+   retiring it (the `spec-change` skill) to the human; until they answer it stays in the list.
+5. `claimed`: a done record cites it and no test does. Old slices did not name ids in tests, and
+   a claim can be wrong (ranking's F-SHW-K1, "places swap with a visible motion", was claimed by
+   S249 with no motion built). Open one `upkeep` `core` issue per FUNCTIONAL area: "pin <ids>: a
+   test names each id it checks; report each id with no behaviour behind it". The upkeep lane takes
+   it. An id it reports as not built goes to step 3.
+
+The trace runs with `--issues`, so an open issue labelled `requirement` or `upkeep` that cites an
+id counts as planning it: steps 3 and 5 are taken once, not on every wake. Close such an issue when its slice merges (`Fixes #<n>`).
+
+**The first trace of a project** (no `trace <sha>` yet) lists everything its old records never
+cited: hundreds of ids in an older project. Do not sketch them all at once. Open the step 5 issue
+per area for each `claimed` id, and for the `untraced` ones of an area you can see built in the code
+(the page, the interface) too; put the rest through steps 1 to 4. Then record `trace <sha>`.
 
 **Gate scan, at every sketch.** Scan three slices ahead, not just the one you sketch. For the main
 line's next three slices (or what is left of its stage, whichever is shorter), read each one's
