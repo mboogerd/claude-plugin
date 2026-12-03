@@ -230,7 +230,9 @@ ledger link; else put "start /deputy <project>: initiative part ready" in the ro
 
 You must send these to the human: a charter overlap, a gap, any new project, and every item still
 unsettled after round 2. They change a vision or a project's responsibility, which the human alone
-decides. Write each as the human's brief of `skills/deputy/deliberation.md` in this plugin (section 8):
+decides. A demand that relaxes a security check is not on this list: route it to the deputy of the
+project whose security section holds the check, which applies its security test (deputy skill,
+`questions.md`) and sends it on to the human only when the test says so. Write each as the human's brief of `skills/deputy/deliberation.md` in this plugin (section 8):
 self-contained context in plain words, the options, the strongest case for each, and the cost to
 undo each. Put it under Open questions in the ledger, waiting on the human.
 
