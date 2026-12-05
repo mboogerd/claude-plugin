@@ -60,4 +60,20 @@ expect '^untraced F-SHO-2 spec/FUNCTIONAL.md:[0-9]* new$'
 expect '^SPEC-TRACE (11 requirements: built 1, planned 3, claimed 2, changed 1, untraced 3, later 1)$'
 OPEN=$(sh "$HERE/spec-trace.sh" --open --since HEAD --ledgers ledgers --slug demo --issues-file "$I" . | grep -c -v '^SPEC-TRACE')
 [ "$OPEN" = 6 ] || { echo "FAIL: --open printed $OPEN requirements, expected 6"; fail=1; }
-[ $fail = 0 ] && echo "spec-trace.test: PASS" || { echo "$OUT"; exit 1; }
+
+# Snake-form ids in test names: one, two joined, and none inside a longer word or without digits.
+Q=$(mktemp -d "${TMPDIR:-/tmp}/spec-trace-snake.XXXXXX") || exit 2
+mkdir -p "$Q/spec" "$Q/tests" "$Q/factory" && cd "$Q" && git init -q . && git config user.email t@t && git config user.name t
+printf '[spec]\nlevels = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\n' > factory/config.toml
+printf -- '- **DIST-F-1** Ships.\n- **DIST-F-4** Installs.\n- **DIST-F-17** Signs.\n- **DIST-F-19** Checks.\n- **HOST-F-3** Hosts.\n- **HOST-F-5** Loads.\n' > spec/FUNCTIONAL.md
+printf 'fn dist_f_4_installs() {}\nfn dist_f_17_dist_f_19() {}\nfn undist_f_1() {}\nfn dist_f_1x() {}\nfn other_f_5() {}\n// HOST-F-3: hosts\n' > tests/dist.rs
+git add -A && git commit -qm snake
+OUT2=$(sh "$HERE/spec-trace.sh" .); rm -rf "$Q"
+expect2() { echo "$OUT2" | grep -q -- "$1" || { echo "FAIL: expected a line matching: $1"; fail=1; }; }
+expect2 '^untraced DIST-F-1 '
+expect2 '^built DIST-F-4 .* tests/dist.rs:1$'
+expect2 '^built DIST-F-17 .* tests/dist.rs:2$'
+expect2 '^built DIST-F-19 .* tests/dist.rs:2$'
+expect2 '^built HOST-F-3 .* tests/dist.rs:6$'
+expect2 '^untraced HOST-F-5 '
+[ $fail = 0 ] && echo "spec-trace.test: PASS" || { echo "$OUT"; echo "$OUT2"; exit 1; }
