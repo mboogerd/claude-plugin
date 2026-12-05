@@ -30,8 +30,10 @@ stated confidence is no signal, since models state 80 to 100% and are overconfid
      line widen to cover live data?
   3. Undo: is it hard to undo? A revert does not restore the old check, or what it wrote stays
      behind unmarked (no stamp, no separate space), is read by a peer or through a format, or is
-     published.
-  Any yes: Door H, the human decides. All no: the deputy decides at rung 2, as a Door C issue; the
+     published. Code on main that no release carries yet is undone by a revert.
+  Any yes: Door H, the human decides, once: a human answer that picks an option covers the design
+  and the build that follow from it. Only a departure from that option, or a yes its brief did not
+  name, goes back to them; never a second "go" on a design that does what they chose. All no: the deputy decides at rung 2, as a Door C issue; the
   `Deputy decisions` line starts `security:` and holds the check relaxed (clause quoted), the three
   answers with their evidence, and `undo: <how>`, so your next report lists it once, first. The
   slice that builds it touches a boundary, so the adversary attacks it (foreman, section 3).
@@ -67,9 +69,9 @@ Door is C, and no probe within one task settles it; an open point of a draft spe
 slice; a Door C conclusion came from the Claude fallback, not Codex. Do not ask "to be safe": every
 needless question spends the human's attention.
 
-While a rung 2 or 3 question is open, the build team builds the option that keeps the others open,
-so no slice waits idle; unless no stub, fake or narrower interface keeps them open and the question
-blocks all progress: then that slice waits, and you say so in the report.
+While a rung 2 or 3 question is open, the main line keeps moving: the build team builds the
+recommended option on the slice's branch, or the option that keeps the others open, so the answer
+turns into a merge, not a start. Upkeep fills only lanes the main line cannot use.
 
 **Blocked is a claim, not a state.** "This waits on the human", "this lane is blocked" and "there
 is nothing to do" are claims, whoever made them (a team, an earlier deputy, you). Spend on checking
