@@ -121,4 +121,5 @@ would settle it; its outcome is a short write-up in the PR (what was tried, what
 recommendation), with throwaway code that is never merged. It gets no review round. You read it, close the PR, take the
 answer up the ladder (section 5) and write it where its rung says, and sketch the next slice on it.
 A design that would fix something costly to undo (Door C or H) goes the same way, so it is settled
-and reported before code depends on it; any other design is the first task of the foreman's plan.
+before code depends on it; its build slice is sketched at once, unless it departs from a human
+answer (questions.md, the security test). Any other design is the first task of the foreman's plan.
