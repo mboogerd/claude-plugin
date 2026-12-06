@@ -88,7 +88,17 @@ pinned commit; one line bumps it) and watane step 6 "needs the new repository" (
 design slice that needs none).
 
 When a decision changes a fact, the build team writes it into the spec that owns it with the
-`spec-change` skill. When you ask: add it under `Waiting on the human` with its brief, and go on.
-Use `AskUserQuestion` only while the human is at the keyboard: on a turn their own message started,
-or one they started this session with. Never when they said they are away. An answer they give goes
-under `Human answers` in `PLAN.md` and in the record's `human:` line.
+`spec-change` skill.
+
+**Every question to the human is one GitHub issue labelled `human-gate`**, in the project that owns
+it (create the label once), so every session reads one list and none asks twice. Before you ask,
+search it: `gh search issues --label human-gate --owner <each owner in projects.toml> --state all
+<topic>`. An open issue is already asked: wait, or point the human at it. A closed one is answered:
+act on its last comment. Else open one with the brief (the repositories are public: only what may be
+public), link it under `Waiting on the human`, and go on. Use `AskUserQuestion` only while the human
+is at the keyboard: on a turn their own message started, or one they started this session with.
+Never when they said they are away. Whoever receives an answer, in any session, first comments the
+human's words on the issue and closes it, then acts; `Human answers` in `PLAN.md` links the closed
+issue, and the record's `human:` line names it. 2026-12-06: an approval given to one deputy was asked
+again by the sync session twice, because answers lived in session transcripts and unpushed plan
+commits.
