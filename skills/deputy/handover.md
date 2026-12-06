@@ -25,7 +25,7 @@ their numbers below; do them in the order 0, 2a, 1, 2b, 3.
    becomes a proposal to the human for a spec rule or a ladder change, since it marks a missing rule.
 1. Write `## Deputy handover` at the top of each project's local state file (section 0), with no
    commit and no PR: for each slice in flight, its id, builder and
-   reviewer, the routine ids, Codex task URLs or session id, PR, round, and what you wait on; questions you sent and their state; each message you received and did not finish acting on,
+   reviewer, the routine ids, Codex task URLs or session id, PR, round, and what you wait on; the `human-gate` issues you opened (state is on GitHub); each message you received and did not finish acting on,
    verbatim, with its sender's `local_...` id; what you decided but
    did not yet write down. A wait that is a claim (section 5, "Blocked is a claim") names its
    evidence issue `#n`, not only its conclusion. Commit what piled up in the plan worktree (section
