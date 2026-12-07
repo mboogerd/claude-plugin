@@ -67,7 +67,7 @@ At most **12 browser tool calls** per job; a `browser_batch` counts as one. When
   it in a `page-says` line.
 - Only `chatgpt.com` pages. Use only `Read` and the browser tools.
 
-## 3. Hints (worked as of 2026-12-07)
+## 3. Hints (worked as of 2026-12-07; the model step since the Haiku probe of that day)
 
 Try these first; they are the cheap path. Where the page differs, find your own way to the same
 goal within the budget and guardrails, then report the difference in `hint-drift`.
@@ -82,19 +82,26 @@ or Escape, never with a button that accepts, enables or upgrades something. That
   Light. On `/codex/cloud`, the environment chip's name shows in `tail` above the model, e.g.
   `What should we build?\nwatane\n...\nApprove for me\nGPT-6.2 Sol\n \nLight` (env `watane`;
   "Approve for me" is the permissions setting, not a button to click).
+- MODEL(name): `(async m=>{const b=[...document.querySelectorAll('button[aria-haspopup=menu]')].find(x=>/GPT-/.test(x.innerText));if(!b)return 'no model button';if(b.getAttribute('aria-expanded')!=='true'){b.click();await new Promise(r=>setTimeout(r,800));}const it=[...document.querySelectorAll('[role=menuitemradio]')].find(e=>e.innerText.trim()===m);if(!it)return 'no item '+m+'; items: '+[...document.querySelectorAll('[role=menuitemradio]')].map(e=>e.innerText.trim()).join(', ');it.click();await new Promise(r=>setTimeout(r,800));return b.innerText.replace(/\s+/g,' ')})('GPT-6 Sol')`
+  with the requested model in place of `GPT-6 Sol`. It opens the model menu (a JS click does; a
+  click on the chip by ref or coordinate often does not), clicks the exact item and returns the
+  chip's text, e.g. `GPT-6 Sol Light`. The menu stays open: press Escape after it.
 - FINAL: `(()=>{const t=(document.querySelector('main')?.innerText||'');const i=t.lastIndexOf('ChatGPT said:');let f=i<0?t.slice(-6000):t.slice(i+13);const j=f.indexOf('ChatGPT can make mistakes');if(j>=0)f=f.slice(0,j);return f.trim().slice(0,12000)})()`
-  It ends before the page's footer; return its text as it is.
+  It ends before the page's footer; return its text as it is. The page's text can show a stray
+  space inside a word ("PR OBE-OK", "comma nds"): that is how the page renders long words, not
+  drift, and you leave it as it is.
 
 ### `new`
 
 1. `browser_batch`: navigate to `https://chatgpt.com/codex/cloud` (not `/codex`, which is a
-   marketing page), `computer wait 6`, PAGE.
+   marketing page), `computer wait 6`, PAGE. It may land on `https://chatgpt.com/`, which shows the
+   same Codex composer; that is not drift.
 2. Environment: if `tail` does not name `env`, `find` the environment chip and click it. Press
    Down, then Right to expand **Cloud**, click `env` by name, then run PAGE again.
-3. Model and effort: if `model` is not the requested one, `find "GPT-6"` for the model button
-   beside the composer and click it. Click the model name, `find "<model>"`, and click the exact
-   match (the list order changes, so never click by position). Set the effort in the same menu if
-   one was given. Press Escape, then run PAGE again.
+3. Model and effort: if `model` is not the requested one, `browser_batch`: `javascript_tool`
+   MODEL(<model>), `computer key Escape`, PAGE. Effort, only when one was given: it is the
+   "Power" slider in the same menu ("<effort>, 1 of 5"; Light is 1), set by focusing the "Power"
+   item and pressing Left or Right (not tested yet), then Escape and PAGE.
 4. `find "Do anything"` (the composer). Then `form_input` its ref with the brief. Then
    `browser_batch`: click the composer ref, `key cmd+End`, `type " "` (the composer only registers
    the text after a keystroke), `find "Send"`.
