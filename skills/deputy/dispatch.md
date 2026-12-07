@@ -24,7 +24,8 @@ Either team can run in either cloud: Anthropic's (a Claude routine, 4b) or OpenA
 **The team, per repository.** The rules above are the default team, with the factory's agents.
 A repository changes only what differs, in its `factory/config.toml`: `[team]` `builder =
 "codex"|"claude"` fixes the builder, `reviewer = "claude"|"codex"` fixes the reviewer (it may then
-be the builder's vendor; say why in the config), and `[agents]` names other agent files for a role. Rules 1 and 4 hold for every repository.
+be the builder's vendor; say why in the config), and `[agents]` names other agent files for a role.
+Rules 1 and 4 hold for every repository.
 
 ### Hand it out
 
