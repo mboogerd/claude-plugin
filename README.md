@@ -14,7 +14,7 @@ Update after a push: `claude plugin marketplace update mboogerd && claude plugin
 ## Layout
 
 - `skills/`: one folder per skill.
-- `agents/`: subagent definitions (none yet).
+- `agents/`: subagent definitions. `codex-web` (Haiku) drives the Codex web page for the deputy (`skills/deputy/dispatch.md`, 4c).
 - `scripts/`: `spec-lint.sh` and `spec-quotes.sh`, used by the spec skills, and `spec-trace.sh`, the
   requirement trace the deputy runs on every wake (`scripts/test/spec-trace.test.sh` checks it). The
   watane-mods factory's `sync.sh` copies `foreman`, the `spec-*` skills and these scripts from a checkout of this repo into
