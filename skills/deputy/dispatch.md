@@ -13,19 +13,19 @@ Either team can run in either cloud: Anthropic's (a Claude routine, 4b) or OpenA
 2. **The reviewer is the other vendor.** A team must not review its own vendor's build, unless the
    other vendor's side is down (4c, failure modes) or the project's config fixes the reviewer
    (`[team]`, below, with its reason).
-3. **Codex builds more.** The human works in Claude all day, so spend more of the Codex
-   subscription: building costs more than reviewing, so Codex builds two slices in three. Look at
-   the builders of the last two slices you handed out, over all projects (the local state files,
-   section 0): if neither was Claude, Claude builds this one; else Codex does.
-4. **Your reasons beat the count**, written on the slice's line: a slice that needs Claude's
+3. **Codex builds every slice.** The Anthropic budget runs out first and OpenAI's is underused, so
+   every build goes to Codex and Claude only reviews (the human, 2026-12-07, replacing "two slices
+   in three": "I'm still running out of Anthropic budget faster than OpenAI. Could we run all coding
+   slices on OpenAI?").
+4. **Only these reasons make Claude build**, written on the slice's line: a slice that needs Claude's
    agents to build, a Codex side that is down (4c, failure modes), a project without `codex_env`.
    With one side down for more than a working day, both teams run on the other, and you say so.
 
 **The team, per repository.** The rules above are the default team, with the factory's agents.
 A repository changes only what differs, in its `factory/config.toml`: `[team]` `builder =
-"codex"|"claude"` fixes the builder (its slices still count in rule 3), `reviewer =
-"claude"|"codex"` fixes the reviewer (it may then be the builder's vendor; say why in the config),
-and `[agents]` names other agent files for a role. Rules 1 and 4 hold for every repository.
+"codex"|"claude"` fixes the builder, `reviewer = "claude"|"codex"` fixes the reviewer (it may then
+be the builder's vendor; say why in the config), and `[agents]` names other agent files for a role.
+Rules 1 and 4 hold for every repository.
 
 ### Hand it out
 
