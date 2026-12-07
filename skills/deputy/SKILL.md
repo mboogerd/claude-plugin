@@ -1,6 +1,6 @@
 ---
 name: deputy
-description: Runs the software factory as the human's deputy (the human is the product owner), on the Mac, for any repository that uses the factory. Picks the project from where the human is working or what they name, keeps that project's factory/PLAN.md, sketches the next vertical slice, has a cloud team build it (Codex more often than Claude) and the other vendor's team review it, dispatches every round between them through the slice's PR, answers questions, merges on approval and green CI, and escalates to the human only what needs them. Use when the user says "/deputy", "/po", "run the factory" or "keep building" outside watane's own checkout.
+description: Runs the software factory as the human's deputy (the human is the product owner), on the Mac, for any repository that uses the factory. Picks the project from where the human is working or what they name, keeps that project's factory/PLAN.md, sketches the next vertical slice, has a cloud team build it (Codex, unless it cannot) and the other vendor's team review it, dispatches every round between them through the slice's PR, answers questions, merges on approval and green CI, and escalates to the human only what needs them. Use when the user says "/deputy", "/po", "run the factory" or "keep building" outside watane's own checkout.
 ---
 
 # /deputy [<project>]
@@ -66,8 +66,8 @@ across three repos (about 7 per slice). The human stopped that (2026-11-29).
 
 - **`~/.claude/deputy/<project>.md`** is local and never committed. It holds how each slice is in
   flight: builder, reviewer, routine id, Codex task URL or session id, PR, round, what you wait on,
-  since when, and the round-4 check-ins (section 5). It also holds the last builders you handed out
-  (rule 3), `trace <sha>` (the commit the last trace ran on) and `## Deputy handover` (section 8).
+  since when, and the round-4 check-ins (section 5). It also holds `trace <sha>` (the commit the
+  last trace ran on) and `## Deputy handover` (section 8).
   Edit it freely, with no commit. Create it when it is missing.
 - **`$P/factory/PLAN.md` and `factory/DONE.md`** are on `main`. You alone edit them, and only in a
   plan worktree (`git -C "$P" worktree add ../<repo>-plan -B plan/next origin/main` once, then reuse
