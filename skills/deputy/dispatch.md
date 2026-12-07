@@ -128,10 +128,15 @@ whole context (2026-11-21 to 12-07: 5,418 browser turns, 1.44B input tokens, a m
 - **Read** (the timer, rounds.md): `read`, the task URL. It answers `RUNNING`, `DONE` with the final
   message verbatim, `FAILED` or `WITHHELD`.
 
-Its first line is the outcome; anything else (`SIGNED_OUT`, `ENV_MISSING`, `MODEL`, `NOT_SENT`,
-`STUCK`) maps to the failure modes below. Do not redo its steps yourself in the pane; send the same
-job once more, and a second failure is a friction line and that round goes to Claude.
-**The model is GPT-6 Sol** (the human, 2026-11-28); the agent checks and picks it on every new task.
+It answers with an outcome line, a line `model | effort | env` as the page shows them, and a
+`hint-drift` line (contract in `agents/codex-web.md`). Check the second line against what you asked:
+a task on another model or environment is not the round you dispatched (a review on GPT-6.2 may be
+withheld): do not use its result, and send the job again. A `hint-drift` other than `none`
+means the Codex page changed: propose the fix to the agent's hints as a PR on this plugin, in the
+same wake. The other outcomes (`SIGNED_OUT`, `ENV_MISSING`, `MODEL`, `NOT_SENT`, `STUCK`) map to the
+failure modes below. Do not redo its steps yourself in the pane; send the same job once more, and a
+second failure is a friction line and that round goes to Claude.
+**The model is GPT-6 Sol** (the human, 2026-11-28); the agent sets it on every new task, and you check its report.
 GPT-6.2 Sol and GPT-6.2 Astra keep OpenAI's standard cyber safeguards even under Daybreak Blue and
 withheld a whole review as "This content can't be shown" (watane S162 r2); GPT-6 Sol gets Blue's
 reduced refusals and returned the same brief.
