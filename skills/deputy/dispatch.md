@@ -113,35 +113,40 @@ a second writer. Two writers on one branch cost a whole run, as on S118 r1.
 
 ### 4c. Codex side: the browser pane
 
-The Codex CLI cannot dispatch to the three-repository environment (openai/codex#50182), and computer
-use is not allowed. Use your built-in browser pane (`mcp__Claude_Browser__*`), signed in to
-chatgpt.com as the human:
-Every browser call costs a re-read of your whole context, so dispatch in two `browser_batch` calls,
-with no screenshots:
-1. A new task: `[navigate https://chatgpt.com/codex/cloud, computer wait 4, javascript_tool
-   "document.querySelector('main').innerText.slice(-400)"]`. The text must show the composer and the
-   chip with the config's `codex_env` (`watane`). Not `https://chatgpt.com/codex`: that is a
-   marketing page even when signed in. A follow-up to an existing task (an answer round to Codex):
-   navigate to its task URL instead.
-2. `[computer left_click on the composer ("Do anything" or "Ask for follow-up changes", found with
-   find), computer type <the brief>, computer key Return, computer wait 8, javascript_tool
-   "location.href"]`. The URL (`chatgpt.com/local/...` or `chatgpt.com/codex/tasks/...`) goes on
-   the slice's line.
-Only when the chip shows another environment: click it, press ↓, then → to expand **Cloud**, pick
-`codex_env`, and check the chip before step 2.
-**The model is GPT-6 Sol** (the human, 2026-11-28): the composer shows the model beside the effort
-(`GPT-6 Sol Light`), and every new task starts on the default again. If it shows another, click it,
-click the model name, then pick **GPT-6 Sol** by name (`find "GPT-6 Sol"`: the list's order changes),
-press Escape, and check it before step 2. GPT-6.2 Sol and GPT-6.2 Astra keep OpenAI's standard cyber
-safeguards even under Daybreak Blue and withheld a whole review as "This content can't be shown"
-(watane S162 r2); GPT-6 Sol gets Blue's reduced refusals and returned the same brief.
+The Codex CLI cannot dispatch to the current environments (openai/codex#50182, still open on 0.174.0),
+and computer use is not allowed. So Codex goes through the built-in browser pane, signed in to
+chatgpt.com as the human, and **never from your own context**: every browser call re-reads your
+whole context (2026-11-21 to 12-07: 5,418 browser turns, 1.44B input tokens, a median context of
+226k, about 12 turns per dispatch). Hand each Codex web step to the `codex-web` agent of this plugin
+(Haiku, browser tools only), with the `Agent` tool:
+
+- **New task** (a build or a review): write the brief to a file in your scratchpad, then ask for
+  `new`, the brief file, `env` = the config's `codex_env`, model `GPT-6 Sol`. It answers
+  `OK <task url>`; the URL goes on the slice's line.
+- **Follow-up** (an answer round to a Codex build, a later review round): `follow-up`, the task URL,
+  the brief file.
+- **Read** (the timer, rounds.md): `read`, the task URL. It answers `RUNNING`, `DONE` with the final
+  message verbatim, `FAILED` or `WITHHELD`.
+
+It answers with an outcome line, a line `model | effort | env` as the page shows them, and a
+`hint-drift` line (contract in `agents/codex-web.md`). Check the second line against what you asked:
+a task on another model or environment is not the round you dispatched (a review on GPT-6.2 may be
+withheld): do not use its result, and send the job again. A `hint-drift` other than `none`
+means the Codex page changed: propose the fix to the agent's hints as a PR on this plugin, in the
+same wake. The other outcomes (`SIGNED_OUT`, `ENV_MISSING`, `MODEL`, `NOT_SENT`, `STUCK`) map to the
+failure modes below. Do not redo its steps yourself in the pane; send the same job once more, and a
+second failure is a friction line and that round goes to Claude.
+**The model is GPT-6 Sol** (the human, 2026-11-28); the agent sets it on every new task, and you check its report.
+GPT-6.2 Sol and GPT-6.2 Astra keep OpenAI's standard cyber safeguards even under Daybreak Blue and
+withheld a whole review as "This content can't be shown" (watane S162 r2); GPT-6 Sol gets Blue's
+reduced refusals and returned the same brief.
 
 Codex pushes and opens or updates the PR itself through its GitHub integration, as the human's
 account. That account is an admin, so no ruleset holds it to `slice/*`: only the brief does. After
 every Codex round, check where it pushed (`git ls-remote origin`, the PR's head branch); a push to
 `main` or another project's branch is a guard breach: stop the slice and tell the human at once.
 
-**Read a Codex result** on its task page with `get_page_text` (a review: its final message), and on
+**Read a Codex result** with the agent's `read` job (a review: its final message), and on
 the PR (a build or an answer: the push and the PR it opened or updated). A task that opened a second
 PR instead of updating the first: close the new one with a comment pointing at the first, and name
 the PR and branch in the next brief again.
@@ -154,8 +159,7 @@ the PR and branch in the next brief again.
 - *The environment is missing from the picker*, or lacks this project's repository: do not create
   or edit environments (an account setting). Ask the human to add the repository to `codex_env`,
   and meanwhile build or review that slice with Claude.
-- *The pane is hidden* (`tabs_context`): ask the human to show it; the page still works hidden, but
-  read it as text, not by screenshot.
+- *The pane is hidden*: the agent still works; it reads text, never screenshots.
 - *A result withheld* ("This content can't be shown"): check the model first; on GPT-6.2, send the
   same brief once more on GPT-6 Sol.
 - *The task fails or stops* (an error on its page, or no change for two timer rounds after it says

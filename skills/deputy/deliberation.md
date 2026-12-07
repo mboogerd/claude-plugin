@@ -106,8 +106,9 @@ codex exec -C "$P" -s read-only -o "$d/answer.md" "$(cat "$d/prompt.md")" </dev/
   its prompt.
 - Copy `answer.md` into the record verbatim, then delete the folder.
 
-When the local call fails (not signed in, the CLI missing, an error twice), use a Codex Cloud task in
-ask mode, no code change, through the browser pane (`SKILL.md`, 4c), with the same limits; it starts
+When the local call fails (not signed in, the CLI missing, an error twice), use a Codex Cloud task,
+through the `codex-web` agent's `new` job (`dispatch.md`, 4c), whose brief says to answer only and
+change no file (the page has no ask mode since 2026-12), with the same limits; it starts
 from `origin/main`, so push the text under discussion first or quote it in full. When Codex is down
 on both, a fresh Claude subagent with no context may stand in, and the record must say so (`codex:
 absent`). A Door C conclusion reached that way must go to the human (rung 3): same-model agreement is
