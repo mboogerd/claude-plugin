@@ -118,7 +118,10 @@ and computer use is not allowed. So Codex goes through the built-in browser pane
 chatgpt.com as the human, and **never from your own context**: every browser call re-reads your
 whole context (2026-11-21 to 12-07: 5,418 browser turns, 1.44B input tokens, a median context of
 226k, about 12 turns per dispatch). Hand each Codex web step to the `codex-web` agent of this plugin
-(Haiku, browser tools only), with the `Agent` tool:
+(Haiku, browser tools only), with the `Agent` tool. **Pass no `model`**: the agent runs on Haiku,
+which is much cheaper than Sonnet and capable enough (the human, 2026-12-07: "it would be great to
+use Haiku 5.5. It's a very capable model and _much_ cheaper than Sonnet"). Give it only the job and
+its inputs; anything else you want to know, read from the PR or the report's final message.
 
 - **New task** (a build or a review): write the brief to a file in your scratchpad, then ask for
   `new`, the brief file, `env` = the config's `codex_env`, model `GPT-6 Sol`. It answers
