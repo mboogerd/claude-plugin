@@ -135,8 +135,9 @@ It answers with an outcome line, a line `model | effort | env` as the page shows
 `hint-drift` line (contract in `agents/codex-web.md`). Check the second line against what you asked:
 a task on another model or environment is not the round you dispatched (a review on GPT-6.2 may be
 withheld): do not use its result, and send the job again. A `hint-drift` other than `none`
-means the Codex page changed: propose the fix to the agent's hints as a PR on this plugin, in the
-same wake. The other outcomes (`SIGNED_OUT`, `ENV_MISSING`, `MODEL`, `NOT_SENT`, `STUCK`) map to the
+means the Codex page changed: each entry names the step and what worked, so put it into that step of
+the agent's hints, dated, as a PR on this plugin, in the same wake (not later: the next run pays for
+the old hint again). Keep the old hint beside it unless the entry says it no longer works. The other outcomes (`SIGNED_OUT`, `ENV_MISSING`, `MODEL`, `NOT_SENT`, `STUCK`) map to the
 failure modes below. Do not redo its steps yourself in the pane; send the same job once more, and a
 second failure is a friction line and that round goes to Claude.
 **The model is GPT-6 Sol** (the human, 2026-11-28); the agent sets it on every new task, and you check its report.
