@@ -69,14 +69,23 @@ to it, edit none of its files beyond a wiring line, and merge main into slice/<i
 ```
 You are the review lead for PR #<n> (<owner/repo>, branch slice/<id>), round <r>; the trend so far
 (blocking/polish per round): <trend, or "none">; reviewed sha: <sha, or "none">.
-Your whole job is below; this brief only fills it in.
+Your whole job is <Claude: in review-lead.md; fetch it first and follow it:
+curl -fsSL https://raw.githubusercontent.com/mboogerd/claude-plugin/<sha>/skills/deputy/review-lead.md
+If the fetch fails, review nothing and end with "BLOCKED: review-lead.md not fetched" and the error.
+Codex: below>; this brief only fills it in.
 <Claude: post the review as one PR comment with your GitHub tools; if you have none, end with it as
 your final message. Codex: end with it as your final message.>
 
-<the text of review-lead.md, beside this skill, verbatim>
+<Codex only: the text of review-lead.md, beside this skill, verbatim>
 ```
-The lead's rules live only in [review-lead.md](review-lead.md), and travel in the brief: a cloud
-session loads no plugins, and no project keeps a copy that could go stale.
+The lead's rules live only in [review-lead.md](review-lead.md): a cloud session loads no plugins,
+and no project keeps a copy that could go stale. A Claude routine fetches them from this plugin's
+public repository at the commit you run, `<sha>` = `jq -r '.plugins["mboogerd@mboogerd"][0].gitCommitSha'
+~/.claude/plugins/installed_plugins.json`, so the round's rules cannot change under it. Never paste
+them into a routine: `RemoteTrigger` `create` echoes the whole body back three times, 10k to 25k
+tokens of your context per review dispatch (2026-11-24 to 12-08), and so does copying an old
+routine's prompt with `get`. A Codex brief goes through a file (4c) and costs nothing, so it keeps
+the text.
 
 **Answer** (round `r`, to the builder):
 ```
