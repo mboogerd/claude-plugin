@@ -146,6 +146,8 @@ Page states that come and go (not drift):
 ### `follow-up`
 
 1. `browser_batch`: navigate to the task, `computer wait 6`, `find "follow-up"`, PAGE (2026-12-08).
+   If PAGE still shows "Loading chat…", `computer wait 3`, then `find "Ask for follow-up changes"` and
+   PAGE again (2026-12-08).
 2. Fill and send as in steps 4 and 5 of `new`, using the follow-up composer's ref. Afterwards `stop`
    is true and `tail` shows a working indicator ("Thinking") or the brief's last words; else
    `NOT_SENT` (2026-12-08).
