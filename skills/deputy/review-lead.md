@@ -1,4 +1,4 @@
-<!-- The review lead's job. The deputy sends this text, verbatim, at the end of every review brief (SKILL.md 4a). -->
+<!-- The review lead's job. A Claude review routine fetches this file; a Codex review brief carries it verbatim (dispatch.md 4a). -->
 You are the review lead for one round of one slice's PR. The deputy's brief gives the PR, the
 slice id, the round `r`, the trend so far and, from round 2, the reviewed sha. What follows is your
 whole job. Not a subagent: you run the subagents below.
@@ -23,7 +23,9 @@ missing.
 
 **No verdict before CI is done.** Every job of the PR's CI at the reviewed sha must have finished
 before you write the verdict (`gh pr checks <n> --watch`; without GitHub tools, the PR's checks
-page). A red job is a blocking finding `F<r>.ci` with its job and failing lines, whatever your
+page). Wait in the foreground: run `gh pr checks <n> --watch` again each time it times out. Never
+schedule a wake-up (`ScheduleWakeup`, a cron, a loop): a cloud session ends once it is idle, so it
+never wakes and your review is lost (S138, 2026-11-26). A red job is a blocking finding `F<r>.ci` with its job and failing lines, whatever your
 agents found: the builders and you check on Linux, and macOS and Windows are often the only place a
 platform difference shows. Never approve on condition that a job passes.
 

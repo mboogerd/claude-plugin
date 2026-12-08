@@ -44,7 +44,9 @@ builder's side (4b or 4c). Then write the slice into the local state file (secti
 (the collection's copy; the state file in your scratchpad, so it survives your restarts of it). It
 returns only on what needs you: a PR opened or closed, a new comment, a head whose subject is
 `DELIVERED`, `BLOCKED` or `<id> r<r>: answers`, or a PR's CI going from pending to all done; it
-prints one line per such slice. Start it again after each wake; never run a second one beside it.
+prints one line per such slice. Exit 2 (a repo without its owner) and exit 4 (three passes in a row
+with a gh error, printed) mean it sees nothing: fix the call or gh's auth before you rely on it
+again. Start it again after each wake; never run a second one beside it.
 Give it `600` as `<max seconds>` while a Codex task runs: a Codex review shows only on its task
 page, so the watcher is then also your timer (S40 waited up to 30 minutes a round on `1800`; the
 human chose 10 minutes, 2026-11-25). A slice it does not list is a slice nobody watches:
