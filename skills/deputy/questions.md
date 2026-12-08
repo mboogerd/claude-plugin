@@ -102,3 +102,19 @@ human's words on the issue and closes it, then acts; `Human answers` in `PLAN.md
 issue, and the record's `human:` line names it. 2026-12-06: an approval given to one deputy was asked
 again by the sync session twice, because answers lived in session transcripts and unpushed plan
 commits.
+
+**A real blocker only the human can clear goes to them at once, with a fix ready.** It counts when
+work is held up now, or keeps failing, and only the human can clear it: an account or environment
+setting, access, a key or secret, an approval gate, an act outside the repositories. Check the claim
+first (above). Then, the same hour, not at the next report:
+1. Prepare the fix so the human only has to approve or apply it: the exact setting and value, the
+   script line, the command, or a branch or PR that does it.
+2. Write the report into the `human-gate` issue: what is blocked and since when, what it has cost so
+   far (rounds, hours, red runs), the root cause, the prepared fix, and the options with your
+   recommendation and how to undo each.
+3. Notify the human with `PushNotification`: one line naming the blocker and the issue link.
+Meanwhile keep the lanes moving around it (above). The human, 2026-12-08, on Codex's cloud
+environment lacking the app's GUI libraries, flagged by a deputy as a passing question and found by
+the sync session after it had cost S428 its CI: "This is the kind of thing that's legitimately
+blocking and that requires my attention (asap). I want a fix to be prepared, but I also want a
+report and a notification, so that I can be in the loop effectively."

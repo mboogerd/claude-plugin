@@ -158,6 +158,7 @@ then; once read in this context, do not read it again. Section numbers stay the 
 | You hand out a slice, dispatch any brief, open Codex, or start the watcher (sections 3, 4a to 4c) | [dispatch.md](dispatch.md) |
 | A review verdict, a new answer head or a `BLOCKED` comes back (section 4) | [rounds.md](rounds.md) |
 | A team or you face a question (section 5) | [questions.md](questions.md), then [deliberation.md](deliberation.md) for rungs 2 and 3 |
+| Work is held up by something only the human can clear (a setting, access, a key, an approval) | [questions.md](questions.md), "A real blocker": fix ready, report, `PushNotification`, the same hour |
 | A slice is approved and green (section 6) | [merge.md](merge.md) |
 | It is time to hand over, or you take over (section 8) | [handover.md](handover.md) |
 
