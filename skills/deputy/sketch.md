@@ -43,7 +43,9 @@ requirements that nothing carries yet. Give each one its place in this order, in
    it. An id it reports as not built goes to step 3.
 
 The trace runs with `--issues`, so an open issue labelled `requirement` or `upkeep` that cites an
-id counts as planning it: steps 3 and 5 are taken once, not on every wake. Close such an issue when its slice merges (`Fixes #<n>`).
+id counts as planning it: steps 3 and 5 are taken once, not on every wake. Close such an issue when a slice that builds every id it lists merges (`Fixes #<n>`). A slice that
+leaves any of its ids unbuilt writes `Refs #<n>` and comments the ids still open on the issue:
+`Fixes` closes the whole issue on merge, which twice hid ids nobody had built.
 
 **The first trace of a project** (no `trace <sha>` yet) lists everything its old records never
 cited: hundreds of ids in an older project. Do not sketch them all at once. Open the step 5 issue
@@ -109,7 +111,7 @@ issues exist, one upkeep slice per active project is in flight or sketched; its 
 numbers, guards and flakes first, then the items in the folders no other slice in flight touches.
 Its outcomes are each issue's check, not a story, and it is exempt from the size rule below; the
 build team closes an issue it finds already fixed on `main` with the commit that fixed it, and
-the PR body lists `Fixes #<n>` for each other one. A fix that guards `main` or unblocks a slice in
+the PR body lists `Fixes #<n>` for each other one (`Refs #<n>` for one it fixes only in part). A fix that guards `main` or unblocks a slice in
 flight does not wait for the next upkeep slice. Close an issue nobody will ever fix as `not
 planned`, with why: an issue is not a place to keep a wish.
 
