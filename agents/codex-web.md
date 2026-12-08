@@ -78,11 +78,11 @@ At most **12 browser tool calls** per job; a `browser_batch` counts as one. When
 
 ## 3. Hints
 
-Each hint is something that has worked before, with the date it was last seen to work. Try it
-first, verbatim: it is the cheap path. When it does not work, it is still your best lead: the same
-label, role, `aria-label` or menu text usually leads to the control, so search from there
-(`find`, a JS query) within the budget and guardrails. When a step lists several hints, try them in
-order. Whatever worked in the end goes in `hint-drift`, so the next run can use it.
+Each hint is one way that has worked before, with the date it was last seen to work. Try it first,
+verbatim: it is the cheap path. When it does not work, treat it as one past answer, not the shape of
+the next one: look at the page as it is now and choose what fits the goal, within the budget and
+guardrails. When a step lists several hints, try them in order. Whatever worked in the end goes in
+`hint-drift`, so the next run can use it.
 
 Page states that come and go (not drift):
 - A dialog over the page (a welcome, an announcement, "what's new"): close it with its close button
@@ -116,16 +116,25 @@ Page states that come and go (not drift):
    same Codex composer; that is not drift (2026-12-08).
 2. Environment: usually `tail` already names `env` (`watane`) and there is nothing to do
    (2026-12-08). Otherwise:
-   - The environment chip is in the composer, beside the model chip; clicking it, then Down, then
-     Right to expand **Cloud**, then `env` by name, has worked (2026-12-07). Run PAGE after.
-   - Not the sidebar: `find "Location"` or a ref near "Cloud / watane" has opened the sidebar's
-     "Sort by / Last updated / Manual order" menu instead (2026-12-08). If that menu opens, press
-     Escape and look for the chip inside the composer.
+   - The environment chip is the composer's `button[aria-label="Location"]` (its text is the
+     current environment). A JS `.click()` does not open it; a `computer left_click` on its `find`
+     ref has (2026-12-08), and so has a `pointerdown` event dispatched on it (2026-12-08). The menu
+     lists `Cloud`, then the environments (`watane`). Then Down, Right to expand **Cloud**, and
+     `env` by name, has worked (2026-12-07). Run PAGE after.
+   - The page keeps the sidebar's "Sort by / Last updated / Manual order" menu in the DOM, hidden.
+     A query of every `[role=menu]` returns it, which looks as if the chip opened the wrong menu
+     (2026-12-08). Read only the menu that opened: skip one whose text starts "Sort by" or
+     "Last updated", or keep only visible ones.
 3. Model and effort: if `model` is not the requested one, `browser_batch`: `javascript_tool`
    MODEL(<model>), `computer key Escape`, PAGE. Effort, only when one was given: it is the
    "Power" slider in the same menu ("<effort>, 1 of 5"; Light is 1), set by focusing the "Power"
    item and pressing Left or Right (not tested yet), then Escape and PAGE.
-4. `find "Do anything"` (the composer). Then `form_input` its ref with the brief. Then
+4. `find "Do anything"` (the composer). Then `form_input` its ref with the brief. The composer's
+   draft is shared by every tab of the browser, so it may hold leftover text; `form_input` replaces
+   it, and a JS read of the composer before Send shows only the brief (2026-12-08). When `find`
+   gives only a placeholder that is "not fillable", the composer is `main [contenteditable=true]`
+   (`#prompt-textarea`); focus it, `document.execCommand('selectAll')`, then
+   `document.execCommand('insertText', false, <brief>)` has worked (2026-12-08). Then
    `browser_batch`: click the composer ref, `key cmd+End`, `type " "` (the composer only registers
    the text after a keystroke), `find "Send"` (2026-12-08).
 5. `browser_batch`: click the Send ref (or, when `find "Send"` found nothing, SEND), `computer wait 8`,
