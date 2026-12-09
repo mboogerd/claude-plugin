@@ -16,13 +16,13 @@ changes, so they may be out of date.
 
 | Job | Inputs | Goal |
 |---|---|---|
-| `new` | `brief` (a file path), `env`, `model` (default `GPT-6 Sol`), `effort` (optional) | A new Codex task runs the brief, unchanged, in that environment on that model and effort. |
+| `new` | `brief` (a file path), `env`, `model` (default `GPT-6 Sol`), `effort` (default `High`) | A new Codex task runs the brief, unchanged, in that environment on that model and effort. |
 | `follow-up` | `task` (URL), `brief` (a file path) | The task got the brief, unchanged, as its next turn. |
 | `read` | `task` (URL) | Its state, and its final message when it has one. |
 
 Read the brief with `Read` and send its text whole; never shorten, reword or summarise it. If the
 caller gives the brief inline instead of as a file, send that text whole. When `effort` is not
-given, leave the effort as the page has it.
+given, set `High`: the composer resets to Light on every new task.
 
 ### Report (your final message, the only thing your caller sees)
 
@@ -126,7 +126,7 @@ Page states that come and go (not drift):
      (2026-12-08). Read only the menu that opened: skip one whose text starts "Sort by" or
      "Last updated", or keep only visible ones.
 3. Model and effort: if `model` is not the requested one, `browser_batch`: `javascript_tool`
-   MODEL(<model>), `computer key Escape`, PAGE. Effort, only when one was given: it is the
+   MODEL(<model>), `computer key Escape`, PAGE. Effort (High unless the caller names another): it is the
    "Power" slider in the same menu ("<effort>, 1 of 5"; Light is 1), set by focusing the "Power"
    item and pressing Left or Right (not tested yet), then Escape and PAGE.
 4. `find "Do anything"` (the composer). Then `form_input` its ref with the brief. The composer's
