@@ -152,6 +152,9 @@ the old hint again). Keep the old hint beside it unless the entry says it no lon
 failure modes below. Do not redo its steps yourself in the pane; send the same job once more, and a
 second failure is a friction line and that round goes to Claude.
 **The model is GPT-6 Sol** (the human, 2026-11-28); the agent sets it on every new task, and you check its report.
+**The effort is High.** The composer resets to Light on every new task, and the agent sets High
+unless you name another; a report that says Light is not the round you dispatched. (2026-12-09:
+S436, a probe, came back on Light with one trivial call run and every question open.)
 GPT-6.2 Sol and GPT-6.2 Astra keep OpenAI's standard cyber safeguards even under Daybreak Blue and
 withheld a whole review as "This content can't be shown" (watane S162 r2); GPT-6 Sol gets Blue's
 reduced refusals and returned the same brief.
