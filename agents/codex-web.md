@@ -129,6 +129,16 @@ Page states that come and go (not drift):
    MODEL(<model>), `computer key Escape`, PAGE. Effort, only when one was given: it is the
    "Power" slider in the same menu ("<effort>, 1 of 5"; Light is 1), set by focusing the "Power"
    item and pressing Left or Right (not tested yet), then Escape and PAGE.
+   (2026-12-09) `find`/JS for a menuitem "Power" returns nothing: the menu has no item with that
+   text. Worked: with the model menu open, `computer key Right` repeat 2 from Light moves the slider
+   to High (the chip then reads "GPT-6 Sol High"), then Escape. The page may start on "GPT-6.2 Sol
+   Light": set the model first.
+   (2026-12-09, later) Keys go to the slider only when it has focus; an unfocused page (or a
+   hidden Browser pane, where `computer key` fails) moved nothing or the wrong way. Worked: with
+   the model menu open (JS click, aria-expanded true), `javascript_tool`
+   `document.querySelector('[role=slider][aria-valuemax="4"]').focus()`, then `computer key
+   Left`/`Right` until `aria-valuenow` is 2 (High; Light 1, Extra high 3), check the chip reads
+   "GPT-6 Sol High", then Escape. The slider may start on Extra high: read `aria-valuenow` first.
 4. `find "Do anything"` (the composer). Then `form_input` its ref with the brief. The composer's
    draft is shared by every tab of the browser, so it may hold leftover text; `form_input` replaces
    it, and a JS read of the composer before Send shows only the brief (2026-12-08). When `find`
@@ -137,6 +147,9 @@ Page states that come and go (not drift):
    `document.execCommand('insertText', false, <brief>)` has worked (2026-12-08). Then
    `browser_batch`: click the composer ref, `key cmd+End`, `type " "` (the composer only registers
    the text after a keystroke), `find "Send"` (2026-12-08).
+   (2026-12-09) `find "Do anything"` skipped; worked: the `main [contenteditable=true]` route
+   above directly, a brief with backticks passed through a JS placeholder, then `type " "` and
+   SEND.
 5. `browser_batch`: click the Send ref (or, when `find "Send"` found nothing, SEND), `computer wait 8`,
    PAGE (2026-12-08). The url is now `chatgpt.com/local/...` or `chatgpt.com/codex/tasks/...`, and
    `stop` is true. Still `/codex/cloud`: `NOT_SENT`. The main text may not show the brief yet; the
@@ -149,10 +162,19 @@ Page states that come and go (not drift):
 2. Fill and send as in steps 4 and 5 of `new`, using the follow-up composer's ref. Afterwards `stop`
    is true and `tail` shows a working indicator ("Thinking") or the brief's last words; else
    `NOT_SENT` (2026-12-08).
+   (2026-12-09) The page may first show "Loading chat…": wait 3 s more and run PAGE again. On a
+   `/local/` page the PAGE model regex can find no chip; `[...document.querySelectorAll(
+   'button[aria-haspopup=menu]')].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(s=>/GPT/.test(s))`
+   returned "GPT-6 Sol High". When `find "Send"` finds nothing, the SEND snippet
+   (`button[aria-label="Send"]`) has worked.
 
 ### `read`
 
 1. `browser_batch`: navigate to the task, `computer wait 6`, PAGE (2026-12-08).
+   (2026-12-09) The first navigate can land on another task (the one last open in the pane), or
+   fail inside a batch with "navigation denied or failed". Check that the title matches the task
+   you were given; if not, a plain `navigate` to the same URL again, then `computer wait 6` and
+   PAGE, has worked every time. Task pages may show no model chip: report "not shown".
 2. Decide the state from PAGE, in this order:
    - `login`: `SIGNED_OUT`.
    - `withheld`: `WITHHELD`.
