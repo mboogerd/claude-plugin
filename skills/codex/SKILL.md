@@ -5,79 +5,44 @@ description: Use when dispatching Codex Cloud tasks, reading their results, or r
 
 # Codex from scripts
 
-Verified on this Mac with `codex-cli 0.171.0`. CLI help, matching versioned source,
-existing cloud tasks, authenticated GET requests, local apply, and a local exec smoke
-run were checked. No cloud task was started during verification.
-Cloud submission behavior below is source-verified, not submission-tested.
+Cloud tasks verified live on this Mac with `codex-cli 0.175.0` (2026-12-09): new tasks, follow-ups,
+a push from the cloud, and a local process killed mid-turn. The local part below was verified on
+0.171.0. For the deputy's dispatch, use `scripts/codex-cloud.sh` of this plugin, which wraps all of it.
 
 ## Dispatch and collect cloud work
 
-Give Codex a bounded outcome, repository context, acceptance checks, and expected
-deliverables. Dispatch only when authorized; retain the task ID and inspect results.
+Since 0.175.0 a cloud task is a `codex exec` with `--cloud`; the old `codex cloud` subcommands
+(`exec`, `status`, `list`, `diff`, `apply`) are gone.
 
 ```sh
-codex cloud exec --env "$ENV" [--branch "$REF"] [--attempts N] "Task prompt"
-codex cloud status "$TASK"
-codex cloud list [--env "$ENV"] [--limit N] [--cursor "$CURSOR"] [--json]
-codex cloud diff "$TASK" [--attempt N]
-codex cloud apply "$TASK" [--attempt N]
+codex exec --cloud --env "$ENV_ID" -m gpt-6-sol --json -o last.md - < brief.md > events.jsonl
+codex exec resume "$THREAD" --cloud -m gpt-6-sol --json -o last.md - < followup.md > events.jsonl
 ```
 
-- Bracketed arguments are optional syntax notation, not literal shell arguments.
-- `exec`: stdout is one task URL, normally `https://chatgpt.com/codex/tasks/task_...`.
-  Capture it with `url=$(codex cloud exec ...); task_id=${url##*/}`; check exit status
-  before extracting. A missing query or query `-` reads stdin through EOF.
-- `status`, `diff`, and `apply` accept either an ID or task URL, stripping query/fragment.
-- `status` stdout has three lines: `[READY] Title`, `environment  •  relative time`,
-  `+A/-D • F files` (singular `file`, or `no diff`). Environment can be omitted.
-  Other first-line labels: `[PENDING]`, `[APPLIED]`, `[ERROR]`.
-  Exit is 0 ONLY for READY; every other status exits 1. Distinguish pending from
-  failure by the label; do not let `set -e` terminate a polling loop on PENDING.
-- `list` without JSON prints each URL followed by the three indented status lines,
-  blank lines between tasks, and a next-page command when applicable; empty result:
-  `No tasks found.` Limit is 1–20, default 20.
-- `list --json` emits ONE pretty-printed JSON object, not JSONL:
-  `{ "tasks": [...], "cursor": "..." }`; cursor may be null.
-  Task fields: `id`, `url`, `title`, `status`, `updated_at`, `environment_id`,
-  `environment_label`, `summary:{files_changed,lines_added,lines_removed}`,
-  `is_review`, `attempt_total`. Status strings are lowercase; environment fields
-  may be null. Extract IDs with `jq -r '.tasks[].id'`; reuse `.cursor` verbatim.
-- `diff` prints the raw unified Git diff, without a JSON wrapper. No available diff
-  is an error, including for a completed task that produced no patch.
-- `apply` patches the CURRENT LOCAL working directory; run it in the intended repo.
-  Success stdout: `Applied task ID locally (N files)`; exit 0. Partial/failure
-  messages: `Apply partially succeeded for task ID (applied=A, skipped=S, conflicts=C)`
-  or `Apply failed for task ID (applied=A, skipped=S, conflicts=C)`; exit 1.
-  Partial application can change files. Inspect Git afterward; the reported file
-  count was 0 in our probe despite creating a file. Apply does not commit or push.
-- `--attempt` is 1-based, default 1, selecting among available diffs sorted by
-  placement, then creation time when placement is absent; attempts without diffs
-  are omitted. `exec --attempts` defaults to 1 and requests best-of-N generation.
-- Only `list` has cloud `--json`; status/exec/diff/apply do not.
-
-## Environment and branch rules
-
-- `--env` is required for `cloud exec`; it is optional as a `list` filter.
-  Resolver trims whitespace, enumerates environments, tries exact case-sensitive ID,
-  then a case-insensitive exact label. Distinct IDs with the same label are ambiguous.
-  Arbitrary IDs are NOT passed straight through to task creation.
-- This CLI enumerates older repository environments via
-  `/backend-api/wham/environments` plus `/wham/environments/by-repo/github/OWNER/REPO`
-  for parsed local GitHub origins, merging by ID. Run `codex cloud` for the TUI picker.
-  App `ccarenv_...` environments are not reachable through this resolver's catalog;
-  there is no CLI switch to use the app-environment service. The live older catalog
-  contained one environment and no `ccarenv_` IDs; individual app-ID rejection
-  was not live-tested. Unfiltered task listing can still show tasks from other origins.
-- `--branch` selects the cloud task's STARTING Git ref, not its output branch name.
-  A nonempty override is trimmed; otherwise: local current branch, local default
-  branch, then `main`. The request sends that ref; it does not upload local commits
-  or uncommitted files. Availability of an unpushed ref remotely is unverified.
-- An existing task's diagnostic diff verified an empty `git remote -v`, no credential
-  helper, no provisioned GitHub token helper, and failure resolving `origin`.
-  Treat cloud sandboxes as having no remote or push capability unless that environment's
-  setup provides a remote, credentials, and network access. This is observed environment
-  behavior, not a guarantee that every custom environment lacks remotes.
-  The Mac's credentials are not automatically the sandbox's credentials.
+- The command waits until the cloud turn ends and prints its events (`--json`: `thread.started`
+  with `thread_id` first, then `item.completed` agent messages, then `turn.completed`); `-o` writes
+  the final message. Exit 0 on success. Run it in the background: a turn can take hours.
+- Killing the local process does not stop the cloud turn. A `resume` while it still runs fails at
+  once with `remote thread already has an active turn`; that is how to tell it is running.
+- A follow-up (`exec resume <thread> --cloud`) keeps the thread's workspace and history: the branch
+  the task switched to is still checked out.
+- Without `--env`, the task runs in an environment Codex makes for the current folder's GitHub
+  repository: that repository only, no Rust toolchain. Pass `--env` for anything real.
+- `--env` takes the environment's **id**, never its name: a name, an old `ccarenv_...` id or a
+  `...~cecfg_...` id fails with `thread/start failed: gRPC failed ... RpcStatus { code: 3 }`. Find the
+  id with the TUI's picker: set `tui_multi_backend = true` under `[features]` and a key for
+  `tui.keymap.global.choose_cloud_environment` in `~/.codex/config.toml`, start `codex`, press
+  `⌃x b` until it shows Cloud, press that key and pick. The TUI then writes the id, of the form
+  `<uuid>~asenvcfg_<hex>`, under `[tui.default_cloud_environments."<folder>"]`. Inside a task it shows
+  as `CODEX_ENVIRONMENT_ID`, base64-encoded; that form is not accepted by `--env` either.
+- `--cloud` refuses `--trust`, `--ephemeral`, `--ignore-rules`, `--thread-source`,
+  `--cyber-access-program` and `--output-schema`. Daybreak access comes with the account.
+- A `-c` override, `--enable` or `--disable` makes the TUI run without its shared background server;
+  the cloud picker needs the setting in `config.toml` instead.
+- The task starts at each repository's `origin/main` (there is no `--branch`); it does not see local
+  commits. Its checkouts are on a local branch `work`, with `origin` set.
+- In the watane environment the task has `GH_TOKEN` for the human's GitHub account: `git push` and
+  `gh` work (a probe branch was pushed and deleted, 2026-12-09). Brief it on which branch it may push.
 
 ## Local non-interactive execution and review
 
@@ -116,17 +81,4 @@ codex exec --json -o review.txt review --base main </dev/null
   Use `codex exec --json -o FILE review ...` for structured events/final capture.
   Review help/source were checked; a full review run was not performed.
 
-## Read a task's results without a TUI
-
-There is no cloud CLI `logs`, `show`, or final-message export subcommand in this version, and
-there is no supported API for it. Do not read `~/.codex/auth.json` or call private endpoints with
-its tokens. Instead, ask the task to write everything you need (each command and its full output,
-its report, a `VERDICT:` line) into a file in the repository, then read it with
-`codex cloud diff "$TASK"` (verified: a diagnostics task's log arrived this way). Never let the
-task write secret values into that file.
-
-Cloud CLI commands append `./error.log` even on success; verified to contain the
-account ID. Delete it after every invocation, including failures, with
-`trap 'rm -f -- error.log' EXIT` in a dedicated script; never commit or attach it.
-
-Verification sources: installed `--help`; [cloud CLI](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/cloud-tasks/src/lib.rs), [environment resolver](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/cloud-tasks/src/env_detect.rs), [cloud client](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/cloud-tasks-client/src/http.rs), [local exec](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/exec/src/lib.rs), [config schema](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/core/config.schema.json).
+Verification sources: installed `--help` and live runs; for the local part, [local exec](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/exec/src/lib.rs), [config schema](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/core/config.schema.json).

@@ -25,7 +25,7 @@ their numbers below; do them in the order 0, 2a, 1, 2b, 3.
    becomes a proposal to the human for a spec rule or a ladder change, since it marks a missing rule.
 1. Write `## Deputy handover` at the top of each project's local state file (section 0), with no
    commit and no PR: for each slice in flight, its id, builder and
-   reviewer, the routine ids, Codex task URLs or session id, PR, round, and what you wait on; the `human-gate` issues you opened (state is on GitHub); each message you received and did not finish acting on,
+   reviewer, the routine ids, Codex thread ids and job folders or session id, PR, round, and what you wait on; the `human-gate` issues you opened (state is on GitHub); each message you received and did not finish acting on,
    verbatim, with its sender's `local_...` id; what you decided but
    did not yet write down. A wait that is a claim (section 5, "Blocked is a claim") names its
    evidence issue `#n`, not only its conclusion. Commit what piled up in the plan worktree (section
@@ -72,7 +72,7 @@ that text instead of this one from here on, and read every other file of this pl
 `<installPath>` too (`deliberation.md`, and the `SKILL.md` of any of its skills you invoke). The
 standing sessions never restart, so this is the only way they get a new version. Then read
 `## Deputy handover` in each project's local state file and take over every wait it lists: look at each listed slice's PR, CI and Codex
-task page as they are now and act on what changed, since your watcher's first run only records a
+thread (`codex-cloud.sh read`, dispatch.md 4c: your predecessor's jobs stopped with it, their cloud turns did not) as they are now and act on what changed, since your watcher's first run only records a
 baseline. Treat each inherited blocker as a claim: check its evidence issue, and add your step there
 when the wait is long. Then start the one watcher (`watch-all.sh`, a fresh state file) and delete the section from the
 local file. No commit, no PR. While your context is still small, load the tools your handover will

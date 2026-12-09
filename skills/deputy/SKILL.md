@@ -65,7 +65,7 @@ costs a CI run and a turn: on 2026-11-28/29, one PR per state change made 101 pl
 across three repos (about 7 per slice). The human stopped that (2026-11-29).
 
 - **`~/.claude/deputy/<project>.md`** is local and never committed. It holds how each slice is in
-  flight: builder, reviewer, routine id, Codex task URL or session id, PR, round, what you wait on,
+  flight: builder, reviewer, routine id, Codex thread id and job folder or session id, PR, round, what you wait on,
   since when, and the round-4 check-ins (section 5). It also holds `trace <sha>` (the commit the
   last trace ran on) and `## Deputy handover` (section 8).
   Edit it freely, with no commit. Create it when it is missing.
