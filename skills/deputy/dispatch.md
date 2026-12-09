@@ -39,7 +39,7 @@ becomes a fix you make or a `Waiting on the human` item before the dispatch, nev
 (2026-11-29: S176 went red on a v0.1.0 pin, a false "Codex has no cargo" note rerouted two builds, and
 the v0.1.1 release waited on an environment reviewer nobody had named.) Then dispatch the build brief (section 4a) to the
 builder's side (4b or 4c). Then write the slice into the local state file (section 0): `in flight
-(cloud, builder <vendor>)`, the routine id or the Codex task URL. No plan PR. **One watcher for every slice in every project**, with Bash
+(cloud, builder <vendor>)`, the routine id or the Codex thread id and job folder. No plan PR. **One watcher for every slice in every project**, with Bash
 `run_in_background`: `<collection>/factory/scripts/watch-all.sh <state file> [<max seconds>] [<repo> ...]`
 (the collection's copy; the state file in your scratchpad, so it survives your restarts of it). It
 returns only on what needs you: a PR opened or closed, a new comment, a head whose subject is
@@ -47,9 +47,8 @@ returns only on what needs you: a PR opened or closed, a new comment, a head who
 prints one line per such slice. Exit 2 (a repo without its owner) and exit 4 (three passes in a row
 with a gh error, printed) mean it sees nothing: fix the call or gh's auth before you rely on it
 again. Start it again after each wake; never run a second one beside it.
-Give it `600` as `<max seconds>` while a Codex task runs: a Codex review shows only on its task
-page, so the watcher is then also your timer (S40 waited up to 30 minutes a round on `1800`; the
-human chose 10 minutes, 2026-11-25). A slice it does not list is a slice nobody watches:
+A Codex task needs no timer: its `codex-cloud.sh` job, also in the background, wakes you when the
+task ends (4c). A slice it does not list is a slice nobody watches:
 check the list against the local state file on each wake.
 
 ### 4a. The briefs
@@ -87,7 +86,8 @@ public repository at the commit you run, `<sha>` = `jq -r '.plugins["mboogerd@mb
 them into a routine: `RemoteTrigger` `create` echoes the whole body back three times, 10k to 25k
 tokens of your context per review dispatch (2026-11-24 to 12-08), and so does copying an old
 routine's prompt with `get`. A Codex brief goes through a file (4c) and costs nothing, so it keeps
-the text.
+the text. A Codex task starts from each repository's `origin/main`, never from your checkout: a
+review or answer brief names the branch, and the team fetches and switches to it.
 
 **Answer** (round `r`, to the builder):
 ```
@@ -122,61 +122,61 @@ its session's `last_event_at` is under 20 minutes old, or the branch got a push 
 you are answering, that session is still at work. Wait for its push (the watcher) instead of starting
 a second writer. Two writers on one branch cost a whole run, as on S118 r1.
 
-### 4c. Codex side: the browser pane
+### 4c. Codex side: `codex exec --cloud`
 
-The Codex CLI cannot dispatch to the current environments (openai/codex#50182, still open on 0.174.0),
-and computer use is not allowed. So Codex goes through the built-in browser pane, signed in to
-chatgpt.com as the human, and **never from your own context**: every browser call re-reads your
-whole context (2026-11-21 to 12-07: 5,418 browser turns, 1.44B input tokens, a median context of
-226k, about 12 turns per dispatch). Hand each Codex web step to the `codex-web` agent of this plugin
-(Haiku, browser tools only), with the `Agent` tool. **Pass no `model`**: the agent runs on Haiku,
-which is much cheaper than Sonnet and capable enough (the human, 2026-12-07: "it would be great to
-use Haiku 5.5. It's a very capable model and _much_ cheaper than Sonnet"). Give it only the job and
-its inputs; anything else you want to know, read from the PR or the report's final message.
+Codex runs from the command line (codex-cli 0.175.0 or later; `codex exec --cloud`, verified
+2026-12-09), through this plugin's `scripts/codex-cloud.sh`. It replaced the browser pane and the
+`codex-web` agent: no browser turn re-reads your context, and the job wakes you when the task ends.
+Never use computer use for Codex. Each job gets a folder of its own in your scratchpad,
+`<scratchpad>/codex/<project>-<id>-r<r>-<kind>/`, with the brief written whole to `brief.md` there.
+Start every `new` and `follow-up` with Bash `run_in_background`: a turn can take hours.
 
-- **New task** (a build or a review): write the brief to a file in your scratchpad, then ask for
-  `new`, the brief file, `env` = the config's `codex_env`, model `GPT-6 Sol`. It answers
-  `OK <task url>`; the URL goes on the slice's line.
-- **Follow-up** (an answer round to a Codex build, a later review round): `follow-up`, the task URL,
-  the brief file.
-- **Read** (the timer, rounds.md): `read`, the task URL. It answers `RUNNING`, `DONE` with the final
-  message verbatim, `FAILED` or `WITHHELD`.
+- **New task** (a build or a review): `scripts/codex-cloud.sh new <dir> <env id>`. The
+  thread id appears in `<dir>/thread` as soon as the task starts; put it and the folder on the
+  slice's line in the local state file.
+- **Follow-up** (an answer round to a Codex build, a later review round to the same reviewer):
+  `scripts/codex-cloud.sh follow-up <dir> <thread>`, a new folder with the new brief. The thread
+  keeps its workspace and history: the branch it pushed is still checked out.
+- **Read** (after a handover, or when a job's process is gone): `scripts/codex-cloud.sh read <dir>
+  <thread>`, in the foreground; it takes about a minute.
 
-It answers with an outcome line, a line `model | effort | env` as the page shows them, and a
-`hint-drift` line (contract in `agents/codex-web.md`). Check the second line against what you asked:
-a task on another model or environment is not the round you dispatched (a review on GPT-6.2 may be
-withheld): do not use its result, and send the job again. A `hint-drift` other than `none`
-means the Codex page changed: each entry names the step and what worked, so put it into that step of
-the agent's hints, dated, as a PR on this plugin, in the same wake (not later: the next run pays for
-the old hint again). Keep the old hint beside it unless the entry says it no longer works. The other outcomes (`SIGNED_OUT`, `ENV_MISSING`, `MODEL`, `NOT_SENT`, `STUCK`) map to the
-failure modes below. Do not redo its steps yourself in the pane; send the same job once more, and a
-second failure is a friction line and that round goes to Claude.
-**The model is GPT-6 Sol** (the human, 2026-11-28); the agent sets it on every new task, and you check its report.
-GPT-6.2 Sol and GPT-6.2 Astra keep OpenAI's standard cyber safeguards even under Daybreak Blue and
-withheld a whole review as "This content can't be shown" (watane S162 r2); GPT-6 Sol gets Blue's
-reduced refusals and returned the same brief.
+It prints one line: `DONE <thread>` (the final message is `<dir>/last.md`), `RUNNING <thread>`
+(read only), `FAILED <thread> <why>` or `OLD_CLI <version>`. The project's `codex_env` names the
+environment; the CLI takes only its id, which the collection's `factory/codex-envs.toml` gives
+(`<name> = "<id>"`, the collection being private). **The model is GPT-6 Sol** (the human, 2026-11-28), the
+script's default `gpt-6-sol`; never pass another. GPT-6.2 Sol and GPT-6.2 Astra keep OpenAI's
+standard cyber safeguards even under Daybreak Blue and withheld a whole review as "This content
+can't be shown" (watane S162 r2); GPT-6 Sol gets Blue's reduced refusals and returned the same
+brief. `--cloud` takes no `--cyber-access-program`: Daybreak comes with the account, as on the web.
+Killing a job does not stop its cloud turn (verified 2026-12-09), so a lost job is not a lost round:
+`read` it, and start a new one only on `FAILED`.
 
-Codex pushes and opens or updates the PR itself through its GitHub integration, as the human's
-account. That account is an admin, so no ruleset holds it to `slice/*`: only the brief does. After
-every Codex round, check where it pushed (`git ls-remote origin`, the PR's head branch); a push to
-`main` or another project's branch is a guard breach: stop the slice and tell the human at once.
+Codex pushes and opens or updates the PR itself with `git` and `gh`, as the human's account (the
+environment's `GH_TOKEN`, verified 2026-12-09). That account is an admin, so no ruleset holds it to
+`slice/*`: only the brief does. After every Codex round, check where it pushed (`git ls-remote
+origin`, the PR's head branch); a push to `main` or another project's branch is a guard breach: stop
+the slice and tell the human at once.
 
-**Read a Codex result** with the agent's `read` job (a review: its final message), and on
-the PR (a build or an answer: the push and the PR it opened or updated). A task that opened a second
-PR instead of updating the first: close the new one with a comment pointing at the first, and name
-the PR and branch in the next brief again.
+**Read a Codex result** in `<dir>/last.md` (a review: its final message, which you carry to the PR,
+rounds.md), and on the PR (a build or an answer: the push and the PR it opened or updated). A task
+that opened a second PR instead of updating the first: close the new one with a comment pointing at
+the first, and name the PR and branch in the next brief again.
 
 **Failure modes.**
-- *Signed out* (`/codex/cloud` shows a log-in button or redirects to a log-in page): never type a password or a
-  code. Ask the human to sign in in the pane (or to import the chatgpt.com cookie from their own
-  browser), put the slice under `Waiting on the human`, and hold its Codex rounds. A slice waiting
-  more than a working day for that: run its next round with Claude on both sides, and say so.
-- *The environment is missing from the picker*, or lacks this project's repository: do not create
-  or edit environments (an account setting). Ask the human to add the repository to `codex_env`,
-  and meanwhile build or review that slice with Claude.
-- *The pane is hidden*: the agent still works; it reads text, never screenshots.
-- *A result withheld* ("This content can't be shown"): check the model first; on GPT-6.2, send the
-  same brief once more on GPT-6 Sol.
-- *The task fails or stops* (an error on its page, or no change for two timer rounds after it says
-  it is done): send the same brief once more as a new task; a second failure is a friction line, and
-  that round goes to Claude.
+- *`OLD_CLI`*: ask the human to update Codex (`codex update`); meanwhile that round goes to Claude.
+- *Signed out* (`FAILED` naming authentication or log-in): never type a password or a code. Ask
+  the human to run `codex login`, put the slice under `Waiting on the human`, and hold its Codex
+  rounds. A slice waiting more than a working day for that: run its next round with Claude on both
+  sides, and say so.
+- *The environment is refused* (`FAILED` with `RpcStatus { code: 3 }` on `thread/start`), or it lacks
+  this project's repository: do not create or edit environments (an account setting). Ask the human
+  to check the id in `factory/codex-envs.toml` and the environment's repositories. The id comes from the Codex TUI's
+  environment picker (feature `tui_multi_backend`, then `⌃x b` to Cloud and the
+  `tui.keymap.global.choose_cloud_environment` key): it writes the id it picked under
+  `[tui.default_cloud_environments]` in `~/.codex/config.toml`. Meanwhile build or review that
+  slice with Claude.
+- *A result withheld* ("This content can't be shown"): send the same brief once more as a new task;
+  a second time is a friction line, and that round goes to Claude.
+- *The task fails or stops* (`FAILED`, or a `DONE` whose message says it could not finish): send the
+  same brief once more as a new task; a second failure is a friction line, and that round goes to
+  Claude.

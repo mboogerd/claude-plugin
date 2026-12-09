@@ -14,14 +14,14 @@ opens) and ends when the builder pushes its answers to review `r`.
 | a comment ending `VERDICT: changes (n)` | weigh the round (below), then dispatch answer brief, round `r`, to the builder's side |
 | a comment ending `VERDICT: approve` | its polish as `upkeep` issues (below), then section 6 |
 | a head with subject `BLOCKED <id>` | answer it (section 5), then a build brief "continue from branch `slice/<id>`; the answer: ..." |
-| the timer, a Codex task in flight | open its task page (4c); finished: carry its result to the PR as below |
+| a `codex-cloud.sh` job ended (its background task's notice) | `DONE`: carry a review's `last.md` to the PR as below, or check a build's or answer's push; `FAILED`: the failure modes of 4c |
 | CI all done on a delivered PR whose review is not yet out | dispatch review round 1 if all green; a red job goes to the builder as a finding |
 | nothing else changed | start the watcher again |
 
-**Carry a result to the PR.** A Codex review ends on its task page, not on the PR; a Claude reviewer
+**Carry a result to the PR.** A Codex review ends in its job's `last.md` (4c), not on the PR; a Claude reviewer
 without GitHub tools ends in its run log (`RemoteTrigger` `list_runs`, then `get_run_log`). Post it
-verbatim: `gh pr comment <n> --body-file <file>`, headed `Review r<r> by <vendor> (<task or session
-link>)`. Change nothing in it; the review is the reviewer's, you are the mail.
+verbatim: `gh pr comment <n> --body-file <file>`, headed `Review r<r> by <vendor> (<Codex thread id or
+session link>)`. Change nothing in it; the review is the reviewer's, you are the mail.
 
 **Progress, not a cap.** The goal is many features that work, not few that are perfect: a round is
 worth it only while it removes defects that matter for the vision. There is no fixed number of
