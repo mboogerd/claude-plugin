@@ -129,6 +129,10 @@ Page states that come and go (not drift):
    MODEL(<model>), `computer key Escape`, PAGE. Effort, only when one was given: it is the
    "Power" slider in the same menu ("<effort>, 1 of 5"; Light is 1), set by focusing the "Power"
    item and pressing Left or Right (not tested yet), then Escape and PAGE.
+   (2026-12-09) `find`/JS for a menuitem "Power" returns nothing: the menu has no item with that
+   text. Worked: with the model menu open, `computer key Right` repeat 2 from Light moves the slider
+   to High (the chip then reads "GPT-6 Sol High"), then Escape. The page may start on "GPT-6.2 Sol
+   Light": set the model first.
 4. `find "Do anything"` (the composer). Then `form_input` its ref with the brief. The composer's
    draft is shared by every tab of the browser, so it may hold leftover text; `form_input` replaces
    it, and a JS read of the composer before Send shows only the brief (2026-12-08). When `find`
@@ -153,6 +157,10 @@ Page states that come and go (not drift):
 ### `read`
 
 1. `browser_batch`: navigate to the task, `computer wait 6`, PAGE (2026-12-08).
+   (2026-12-09) The first navigate can land on another task (the one last open in the pane), or
+   fail inside a batch with "navigation denied or failed". Check that the title matches the task
+   you were given; if not, a plain `navigate` to the same URL again, then `computer wait 6` and
+   PAGE, has worked every time. Task pages may show no model chip: report "not shown".
 2. Decide the state from PAGE, in this order:
    - `login`: `SIGNED_OUT`.
    - `withheld`: `WITHHELD`.
