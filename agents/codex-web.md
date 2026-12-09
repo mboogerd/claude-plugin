@@ -133,6 +133,12 @@ Page states that come and go (not drift):
    text. Worked: with the model menu open, `computer key Right` repeat 2 from Light moves the slider
    to High (the chip then reads "GPT-6 Sol High"), then Escape. The page may start on "GPT-6.2 Sol
    Light": set the model first.
+   (2026-12-09, later) Keys go to the slider only when it has focus; an unfocused page (or a
+   hidden Browser pane, where `computer key` fails) moved nothing or the wrong way. Worked: with
+   the model menu open (JS click, aria-expanded true), `javascript_tool`
+   `document.querySelector('[role=slider][aria-valuemax="4"]').focus()`, then `computer key
+   Left`/`Right` until `aria-valuenow` is 2 (High; Light 1, Extra high 3), check the chip reads
+   "GPT-6 Sol High", then Escape. The slider may start on Extra high: read `aria-valuenow` first.
 4. `find "Do anything"` (the composer). Then `form_input` its ref with the brief. The composer's
    draft is shared by every tab of the browser, so it may hold leftover text; `form_input` replaces
    it, and a JS read of the composer before Send shows only the brief (2026-12-08). When `find`
@@ -141,6 +147,9 @@ Page states that come and go (not drift):
    `document.execCommand('insertText', false, <brief>)` has worked (2026-12-08). Then
    `browser_batch`: click the composer ref, `key cmd+End`, `type " "` (the composer only registers
    the text after a keystroke), `find "Send"` (2026-12-08).
+   (2026-12-09) `find "Do anything"` skipped; worked: the `main [contenteditable=true]` route
+   above directly, a brief with backticks passed through a JS placeholder, then `type " "` and
+   SEND.
 5. `browser_batch`: click the Send ref (or, when `find "Send"` found nothing, SEND), `computer wait 8`,
    PAGE (2026-12-08). The url is now `chatgpt.com/local/...` or `chatgpt.com/codex/tasks/...`, and
    `stop` is true. Still `/codex/cloud`: `NOT_SENT`. The main text may not show the brief yet; the
