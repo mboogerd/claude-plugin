@@ -131,7 +131,7 @@ Never use computer use for Codex. Each job gets a folder of its own in your scra
 `<scratchpad>/codex/<project>-<id>-r<r>-<kind>/`, with the brief written whole to `brief.md` there.
 Start every `new` and `follow-up` with Bash `run_in_background`: a turn can take hours.
 
-- **New task** (a build or a review): `scripts/codex-cloud.sh new <dir> <config codex_env>`. The
+- **New task** (a build or a review): `scripts/codex-cloud.sh new <dir> <env id>`. The
   thread id appears in `<dir>/thread` as soon as the task starts; put it and the folder on the
   slice's line in the local state file.
 - **Follow-up** (an answer round to a Codex build, a later review round to the same reviewer):
@@ -141,8 +141,9 @@ Start every `new` and `follow-up` with Bash `run_in_background`: a turn can take
   <thread>`, in the foreground; it takes about a minute.
 
 It prints one line: `DONE <thread>` (the final message is `<dir>/last.md`), `RUNNING <thread>`
-(read only), `FAILED <thread> <why>` or `OLD_CLI <version>`. The `codex_env` is the environment's id,
-not its name: the CLI resolves no names. **The model is GPT-6 Sol** (the human, 2026-11-28), the
+(read only), `FAILED <thread> <why>` or `OLD_CLI <version>`. The project's `codex_env` names the
+environment; the CLI takes only its id, which the collection's `factory/codex-envs.toml` gives
+(`<name> = "<id>"`, the collection being private). **The model is GPT-6 Sol** (the human, 2026-11-28), the
 script's default `gpt-6-sol`; never pass another. GPT-6.2 Sol and GPT-6.2 Astra keep OpenAI's
 standard cyber safeguards even under Daybreak Blue and withheld a whole review as "This content
 can't be shown" (watane S162 r2); GPT-6 Sol gets Blue's reduced refusals and returned the same
@@ -169,7 +170,7 @@ the first, and name the PR and branch in the next brief again.
   sides, and say so.
 - *The environment is refused* (`FAILED` with `RpcStatus { code: 3 }` on `thread/start`), or it lacks
   this project's repository: do not create or edit environments (an account setting). Ask the human
-  to check `codex_env` and the environment's repositories. The id comes from the Codex TUI's
+  to check the id in `factory/codex-envs.toml` and the environment's repositories. The id comes from the Codex TUI's
   environment picker (feature `tui_multi_backend`, then `⌃x b` to Cloud and the
   `tui.keymap.global.choose_cloud_environment` key): it writes the id it picked under
   `[tui.default_cloud_environments]` in `~/.codex/config.toml`. Meanwhile build or review that
