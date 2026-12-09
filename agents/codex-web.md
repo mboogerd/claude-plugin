@@ -153,6 +153,11 @@ Page states that come and go (not drift):
 2. Fill and send as in steps 4 and 5 of `new`, using the follow-up composer's ref. Afterwards `stop`
    is true and `tail` shows a working indicator ("Thinking") or the brief's last words; else
    `NOT_SENT` (2026-12-08).
+   (2026-12-09) The page may first show "Loading chat…": wait 3 s more and run PAGE again. On a
+   `/local/` page the PAGE model regex can find no chip; `[...document.querySelectorAll(
+   'button[aria-haspopup=menu]')].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(s=>/GPT/.test(s))`
+   returned "GPT-6 Sol High". When `find "Send"` finds nothing, the SEND snippet
+   (`button[aria-label="Send"]`) has worked.
 
 ### `read`
 
