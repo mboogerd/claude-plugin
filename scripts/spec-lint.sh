@@ -42,11 +42,13 @@ else
   SUBS=$(for d in */; do d=${d%/}
     [ "$d" != "$TOP" ] && [ -f "$d/VISION.md" ] && [ -f "$d/FUNCTIONAL.md" ] && printf '%s ' "$d"
   done)
-  # and the capabilities from the folders inside the project's or a subsystem's folder that hold a
-  # FUNCTIONAL.md beside a TECHNICAL.md and no VISION.md.
-  CAPS=$(for u in $TOP $SUBS; do for d in "$u"/*/; do d=${d%/}
-    [ -f "$d/FUNCTIONAL.md" ] && [ -f "$d/TECHNICAL.md" ] && [ ! -f "$d/VISION.md" ] && printf '%s ' "$d"
-  done; done)
+  # and the capabilities from the folders inside the project's or a subsystem's folder, or inside
+  # such a capability, that hold a FUNCTIONAL.md beside a TECHNICAL.md.
+  guess() { for u in "$@"; do for d in "$u"/*/; do d=${d%/}
+    [ -f "$d/FUNCTIONAL.md" ] && [ -f "$d/TECHNICAL.md" ] && printf '%s ' "$d"
+  done; done; }
+  CAPS=$(guess $TOP $SUBS); MORE=$CAPS
+  while [ -n "$MORE" ]; do MORE=$(guess $MORE); CAPS="$CAPS$MORE"; done
 fi
 SEV=WARN; [ $ADOPT = 1 ] && SEV=ERROR
 # [spec] records: one regex (a TOML string) for the ids of the project's records, for M12.
@@ -73,19 +75,24 @@ for s in $SUBS; do
   done
   [ -f "$s/LOG.md" ] && printf '%s\t%s\tL\n' "$s/LOG.md" "$s" >> "$T/man"
 done
-# A capability is a folder inside its unit (the project's spec folder or a subsystem's) with its own
-# FUNCTIONAL and TECHNICAL and no VISION: its unit's VISION governs it, its ids carry its unit's
-# prefix, and its unit's FUNCTIONAL (the index) links it (references/capabilities.md).
+# A capability is a folder inside its parent (the project's spec folder, a subsystem's folder or
+# another capability) with its own VISION (a charter under its parent's), FUNCTIONAL and TECHNICAL.
+# Its ids carry the prefix of its unit (the subsystem or the project it lies in), and its parent's
+# FUNCTIONAL (the index) links it (references/capabilities.md).
 for c in $CAPS; do
-  u=$(dirname "$c"); sc=-
-  case " $SUBS " in *" $u "*) sc=$u ;; *) [ "$u" = "$TOP" ] || { say M6 "$CONF:1" "capability $c lies in neither the project's folder nor a subsystem's"; continue; } ;; esac
-  [ -f "$c/VISION.md" ] && say M6 "$c/VISION.md:1" "a capability has no VISION: the vision of its unit governs it"
-  for r in F T; do
-    f=$c/FUNCTIONAL.md; [ $r = T ] && f=$c/TECHNICAL.md
-    if [ -f "$f" ]; then printf '%s\t%s\t%s\n' "$f" "$sc" "$r" >> "$T/man"
+  u=$(dirname "$c"); a=$c; sc=
+  while [ "$a" != . ] && [ -z "$sc" ]; do
+    a=$(dirname "$a")
+    case " $SUBS " in *" $a "*) sc=$a ;; *) [ "$a" = "$TOP" ] && sc=- ;; esac
+  done
+  [ -n "$sc" ] || { say M6 "$CONF:1" "capability $c lies in neither the project's folder nor a subsystem's"; continue; }
+  case " $CAPS $SUBS $TOP " in *" $u "*) ;; *) say M6 "$CONF:1" "capability $c: its parent $u is not a unit or a listed capability"; continue ;; esac
+  for r in V F T; do
+    case $r in V) f=$c/VISION.md ;; F) f=$c/FUNCTIONAL.md ;; T) f=$c/TECHNICAL.md ;; esac
+    if [ -f "$f" ]; then printf '%s\t%s\t%s\tC\n' "$f" "$sc" "$r" >> "$T/man"
     else say M6 "$CONF:1" "capability $c has no $f"; fi
   done
-  idx=$u/FUNCTIONAL.md; [ "$sc" = - ] && idx=$(echo "$LEVELS" | sed -n 2p)
+  idx=$u/FUNCTIONAL.md; [ "$u" = "$TOP" ] && idx=$(echo "$LEVELS" | sed -n 2p)
   n=$(basename "$c")
   [ -f "$idx" ] && ! grep -qE "\]\(\.?/?$n/" "$idx" && say M6 "$idx:1" "the index does not link its capability $n ($n/FUNCTIONAL.md)"
 done
@@ -172,7 +179,7 @@ BEGIN {
   nd = 0
   while ((getline m < MAN) > 0) { split(m, x, "\t"); nd++; DP[nd] = x[1]; DS[nd] = x[2]; DR[nd] = x[3]; ISDOC[x[1]] = 1; DOCSC[x[1]] = x[2]
     if (x[3] == "T") { HAST[x[2]] = 1; if (!(x[2] in TP)) TP[x[2]] = x[1]; else MULTI[x[2]] = 1 }
-    if (x[3] == "V") VDOC[x[2]] = 1 }
+    if (x[3] == "V" && x[4] == "C") CAPV[x[1]] = 1; else if (x[3] == "V") VDOC[x[2]] = 1 }
   for (d = 1; d <= nd; d++) {
     path = DP[d]; sc = DS[d]; role = DR[d]
     fence = 0; k2 = ""; k3 = ""; area = ""; h2line = 0; interms = 0; ln = 0
@@ -222,7 +229,8 @@ BEGIN {
         if (!((t SUBSEP loc) in SEEN)) { SEEN[t SUBSEP loc] = 1; NC++; CL[NC] = t; CLOC[NC] = loc }
         if (role == "T" && sect == "ndy") DEFER[t] = 1
         if (role == "F" && sect == "later") LATER[t] = 1
-        if (role == "V" && sc != "-" && sect == "gs" && scopeof(t) == "-" && kindof(t) == "V") GSV[sc]++
+        if (role == "V" && sc != "-" && sect == "gs" && scopeof(t) == "-" && kindof(t) == "V" && !(path in CAPV)) GSV[sc]++
+        if (role == "V" && (path in CAPV) && sect == "gs") GSP[path]++
       }
       if (role == "T" && s ~ /^[[:space:]]*[*_]*Realises:/) {
         h2real = 1; for (i = 1; i <= n; i++) REAL[TOK[i]] = 1
@@ -279,6 +287,7 @@ END {
     if (DEFK[t] == "V" && !(t in SERVED) && !(t in LATER))
       out("M5", DEF[t], "the goal " t " is served by no functional area (serves) and is not listed under Later")
   }
+  for (p in CAPV) if (!(p in GSP)) out("M6", p ":0", "the charter " p " cites no goal of its parent under Goals served")
   for (i = 1; i <= ns; i++) if ((SL[i] in VDOC) && !(SL[i] in GSV)) out("M6", SL[i] "/VISION.md:0", "the vision of " SL[i] " maps to no project goal under Goals served")
   for (w in REJ) for (i = 1; i <= NL; i++) if (!LTERM[i] && match(LTXT[i], "(^|[^a-z])" w "([^a-z]|$)"))
     out("M7", LLOC[i], "\"" w "\" is a rejected synonym (" REJLOC[w] ": " REJ[w] ")")

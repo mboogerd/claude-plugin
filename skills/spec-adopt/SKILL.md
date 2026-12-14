@@ -167,8 +167,8 @@ theirs. Do not merge it yourself, and do not arm auto-merge.
 
 During adoption, run the split check (`../spec-change/references/capabilities.md`) on every unit.
 Each split it finds is taken as its own commit after commit 5, by "Taking a split" there, and
-listed in the PR body with its four tests; each unit it leaves whole is listed with the test that
-failed. A project already adopted that splits a unit later does so through `spec-change`, not
+listed in the PR body with its four tests and its drafted charter, which the human approves with
+the PR; each unit it leaves whole is listed with the test that failed. A project already adopted that splits a unit later does so through `spec-change`, not
 here.
 
 ## A flat project that gains subsystems

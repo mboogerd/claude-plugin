@@ -22,8 +22,8 @@ capabilities = ["net/sync", "net/peers"]
   for a flat project, which has only the project documents.
 - `records`: optional, one regex string for the ids of the project's records (slices, review rounds),
   which `spec-lint` M12 then refuses in a contract.
-- `capabilities`: each folder holds `FUNCTIONAL.md` and `TECHNICAL.md` and no VISION; it sits in the
-  project's spec folder or a subsystem's folder (`capabilities.md`). Leave the key out when no unit
+- `capabilities`: each folder holds `VISION.md` (a charter), `FUNCTIONAL.md` and `TECHNICAL.md`; it
+  sits in the project's spec folder, a subsystem's folder or another capability's (`capabilities.md`). Leave the key out when no unit
   has split.
 - Records beside them: `LOG.md` next to the project `VISION` and in each subsystem folder;
   `ACCEPTED.md` next to the project `VISION`.
@@ -142,7 +142,7 @@ that only realises a parent (a library, an algorithm) is not a new concept.
 | M3 | every FUNCTIONAL area with requirements has a `serves`; every TECHNICAL `##` section has `Realises:` (Not designed yet, Open and Later are exempt) |
 | M4 | every requirement is realised (`Realises:`) or under Not designed yet, unless it sits under Later |
 | M5 | every goal is served by an area, or cited under a FUNCTIONAL Later |
-| M6 | every subsystem has its three files and a Goals served that names a project goal; every capability has its two files, no VISION, and a link from its unit's FUNCTIONAL |
+| M6 | every subsystem has its three files and a Goals served that names a project goal; every capability has its three files, a charter whose Goals served cites a goal, and a link from its parent's FUNCTIONAL |
 | M7 | each term defined once; no rejected synonym in use |
 | M8 | no word outside the vocabulary, no capitals for weight, no TODO or TBD outside Open or Not designed yet |
 | M9 | relative links resolve; `TECHNICAL n.m` citations in documents and code name an existing section of that unit's TECHNICAL documents; the config's levels exist |

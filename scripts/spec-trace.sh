@@ -60,11 +60,13 @@ if [ -z "$LEVELS" ]; then
   SUBS=$(for d in */; do d=${d%/}
     [ "$d" != "$TOP" ] && [ -f "$d/VISION.md" ] && [ -f "$d/FUNCTIONAL.md" ] && echo "$d"
   done)
-  # and the capabilities: folders in the project's or a subsystem's folder with a FUNCTIONAL.md and
-  # a TECHNICAL.md and no VISION.md (references/capabilities.md).
-  CAPS=$(for u in $TOP $SUBS; do for d in "$u"/*/; do d=${d%/}
-    [ -f "$d/FUNCTIONAL.md" ] && [ -f "$d/TECHNICAL.md" ] && [ ! -f "$d/VISION.md" ] && echo "$d"
-  done; done)
+  # and the capabilities: folders in the project's, a subsystem's or a capability's folder with a
+  # FUNCTIONAL.md and a TECHNICAL.md (references/capabilities.md).
+  guess() { for u in "$@"; do for d in "$u"/*/; do d=${d%/}
+    [ -f "$d/FUNCTIONAL.md" ] && [ -f "$d/TECHNICAL.md" ] && printf '%s ' "$d"
+  done; done; }
+  CAPS=$(guess $TOP $SUBS); MORE=$CAPS
+  while [ -n "$MORE" ]; do MORE=$(guess $MORE); CAPS="$CAPS$MORE"; done
 fi
 : > "$T/fdocs"
 F=$(echo "$LEVELS" | sed -n 2p); [ -n "$F" ] && [ -f "$F" ] && echo "$F" >> "$T/fdocs"

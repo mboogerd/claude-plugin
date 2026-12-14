@@ -49,6 +49,14 @@ cat > net/TECHNICAL.md <<'X'
 Realises: net:F-NET-1
 See TECHNICAL 3.2 for sync and peers TECHNICAL 4.1.
 X
+for c in sync peers; do cat > net/$c/VISION.md <<X
+# net/$c: charter
+## Goals served
+| Goal | How |
+|---|---|
+| V1 | keeps the list in $c |
+X
+done
 cat > net/sync/FUNCTIONAL.md <<'X'
 # net sync: functional
 ## Requirements
@@ -87,17 +95,19 @@ sh "$HERE/spec-lint.sh" "$P" > "$P/out"; st=$?
 expect 'SPEC-LINT PASS \(0 errors' present "clean project passes with no errors"
 
 # A section numbered in two documents of one unit, a citation of a missing section, a capability that
-# its index does not link, and a capability with a VISION.
+# its index does not link, and a capability charter that cites no goal.
 printf '### 3.2 Again\nRealises: net:F-PEER-1\n' >> net/peers/TECHNICAL.md
 printf 'And TECHNICAL 9.9.\n' >> net/sync/TECHNICAL.md
 sed -i.bak '/peers\/FUNCTIONAL/d' net/FUNCTIONAL.md && rm net/FUNCTIONAL.md.bak
-printf '# no\n' > net/peers/VISION.md
+printf '# net/peers: charter\n## Mission\nThe one place that knows peers.\n' > net/peers/VISION.md
 sh "$HERE/spec-lint.sh" "$P" > "$P/out"
 expect 'ERROR M11 net/peers/TECHNICAL.md:[0-9]+: section 3.2 is numbered in net/sync/TECHNICAL.md' present "M11 duplicate section number"
 expect 'ERROR M9 net/sync/TECHNICAL.md:[0-9]+: .*no section 9.9' present "M9 missing section across capabilities"
 expect 'ERROR M6 net/FUNCTIONAL.md:1: the index does not link its capability peers' present "M6 index link"
-expect 'ERROR M6 net/peers/VISION.md:1: a capability has no VISION' present "M6 capability vision"
-rm net/peers/VISION.md
+expect 'ERROR M6 net/peers/VISION.md:0: the charter net/peers/VISION.md cites no goal' present "M6 capability charter without goals"
+rm net/sync/VISION.md; sh "$HERE/spec-lint.sh" "$P" > "$P/out"
+expect "ERROR M6 factory/config.toml:1: capability net/sync has no net/sync/VISION.md" present "M6 capability without a charter"
+git checkout -q -- net
 
 # Not adopted: the capabilities are guessed from the folders.
 git checkout -q -- . && printf 'spec = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\n' > factory/config.toml

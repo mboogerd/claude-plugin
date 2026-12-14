@@ -200,5 +200,7 @@ logged like any other.
 - A flat project that gains its first subsystem, or a new subsystem, is a `spec-adopt` run, not a
   `spec-change`.
 - A unit with capabilities: a statement goes into the capability that owns its object (the index
-  row); one that spans capabilities goes into the index. A capability is not a scope of its own: it
-  uses its unit's prefix and is placed by its unit's charter.
+  row and its charter); one that spans capabilities goes into the index. A capability is not a scope
+  of ids of its own: it uses its unit's prefix. Its charter places work inside the unit, under the
+  parent's charter: run the charter test against the capability charters too, and a rewording of
+  one is a vision change (C1).

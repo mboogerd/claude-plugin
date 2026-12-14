@@ -1,4 +1,4 @@
-# Capabilities: splitting a unit's FUNCTIONAL and TECHNICAL
+# Capabilities: splitting a unit into parts with their own documents
 
 Shared by `spec-change`, `spec-check` and `spec-adopt`; `scripts/spec-lint.sh` checks the mechanical
 part. Why: `usage.md`. Words as in `language.md`.
@@ -6,22 +6,31 @@ part. Why: `usage.md`. Words as in `language.md`.
 ## What a capability is
 
 A unit is the project (its spec folder) or one subsystem. A capability is a part of a unit with one
-responsibility, its own `FUNCTIONAL.md` and `TECHNICAL.md` in a folder inside the unit's folder
-(`host/agent/`, `spec/sync/`), and no VISION.
+responsibility and its own `VISION.md`, `FUNCTIONAL.md` and `TECHNICAL.md` in a folder inside its
+parent's folder (`host/agent/`, `spec/sync/`). Its parent is the unit or the capability it was split
+from.
 
-- A project has one VISION. A subsystem keeps its charter (`vision.md`). A capability never has a
-  VISION: its unit's governs it, so placement and the charter test stay as they are.
+- Every level has a VISION, and each is governed by its parent's: the project VISION, a subsystem's
+  charter, a capability's charter (`vision.md`). A capability charter says what the capability is
+  for, and so when work is rightly added to it, changed or removed, and when new work belongs in a
+  sibling, the parent, or a new capability instead. Its Goals served cites goals its parent serves;
+  its Never lines name the sibling or parent that owns what it refuses. A charter never contradicts
+  its parent's: a conflict is fixed in the lower one (the chain decides).
+- Charter text is the human's, like every vision sentence (`spec-change` step 5, C1): an agent
+  drafts a new or reworded charter as a proposal, and the human approves it before it merges.
 - A unit with capabilities keeps its `FUNCTIONAL.md` and `TECHNICAL.md` as indexes: what spans the
   capabilities, and the map to them. A unit without capabilities is unchanged.
 - A capability must align with an implementation unit: a repository, a crate, a module or a
   folder. The index names it. When no code unit matches yet, the split must name the one the code
   moves to, or the split is not natural (below).
-- Capabilities nest one level only: a capability that splits again splits into siblings of the
-  same unit, so every capability sits one link from its index.
+- A capability may split again: the split check (below) applies to it as to a unit, and its
+  children sit in its folder (`host/runtime/limits/`). Ids and section numbers stay the unit's, at
+  every depth. Its FUNCTIONAL and TECHNICAL then become indexes of their own, and its parent's index
+  row keeps pointing at it.
 - `[spec] capabilities` in `factory/config.toml` lists each capability folder
   (`capabilities = ["host/agent", "host/catalog"]`), on one line. Without `[spec] levels`
-  `spec-lint` guesses them: a folder in a unit's folder with a FUNCTIONAL and a TECHNICAL and no
-  VISION.
+  `spec-lint` guesses them: a folder in a unit's or a capability's folder with a FUNCTIONAL and a
+  TECHNICAL.
 
 ## Ids and section numbers
 
@@ -51,7 +60,7 @@ capability, and cohesion and coupling decide where the line goes.
    - coupling: the rest of the unit reaches G through an offer that is stated as behaviour in a few
      requirements, and fewer citations cross the line than stay inside either side;
    - code: G matches one code unit, or one the code can move to without splitting another module;
-   - complexity: a slice inside G can be built and validated from G's two documents and the index,
+   - complexity: a slice inside G can be built and validated from G's documents and the index,
      without reading the rest of the unit.
 3. When all four hold, take the split. When any fails, do not split: record
    `split check: none (<the test that failed>)` in the change's `LOG.md` entry. A forced split, one
@@ -67,7 +76,8 @@ capability, and cohesion and coupling decide where the line goes.
 A split changes form, not meaning (the meaning test, `spec-adopt`), so it is its own commit, never
 mixed with a change of content.
 
-1. Create the capability folder with its two documents from the templates below.
+1. Create the capability folder with its three documents from the templates below. Draft the
+   charter (`vision.md`) as a proposal: the human approves it (above).
 2. Move requirements, scenarios and TECHNICAL sections whole, with their ids and section numbers.
    Regroup requirements into areas that name what the capability does; an area heading is form,
    and it carries `(serves ...)` like any area.
@@ -116,6 +126,9 @@ Index TECHNICAL, read whole as a map:
 ## Decisions          | Rule in force | Reason | Cost to undo |
 ## Not designed yet
 ```
+
+Capability VISION: the charter template in `vision.md`, marked (C), read by whoever places work
+under the parent.
 
 Capability FUNCTIONAL, read whole by a slice that touches it:
 

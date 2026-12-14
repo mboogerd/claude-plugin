@@ -11,6 +11,7 @@ template is there because a reader below needs it, and nothing else belongs in i
 |---|---|---|---|
 | project VISION | the human; the deputy choosing the next slice; any agent settling a conflict; a newcomer | why does this exist, what will it never be, what comes first | whole, rarely; cites goals and non-goals by id |
 | subsystem VISION (charter) | whoever places work (the placement test); a newcomer to the part | does this work belong here | the responsibilities and never lines only |
+| capability VISION (charter) | whoever places work inside the parent; a slice that would add, change, remove or move behaviour of the capability | does this belong here, or in a sibling, the parent or a new capability | the responsibilities and never lines only |
 | index FUNCTIONAL (a unit with capabilities) | a newcomer; the deputy cutting a slice | which capability owns what, and what spans them | whole: it is a map |
 | FUNCTIONAL (a unit without capabilities, or a capability) | the implementer, validator and user-sim of a slice | what must a person or caller observe | whole for the part the slice touches; by id from a brief |
 | index TECHNICAL | the foreman; an implementer crossing capabilities | how the capabilities fit, what they share, what is guarded | whole: it is a map |
