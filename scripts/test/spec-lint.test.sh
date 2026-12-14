@@ -103,6 +103,10 @@ cat > net/peers/TECHNICAL.md <<'X'
 Realises: net:F-PEER-1
 X
 printf '//! The sync loop (TECHNICAL 3.2), its peers (TECHNICAL 4.1).\n' > net/src/sync.rs
+mkdir -p .claude/factory wit/deps/other net/wit/deps/x
+printf '# e.g. TECHNICAL 6.6\n' > .claude/factory/x.sh
+printf '// TECHNICAL 19.4\n' > wit/deps/other/host.wit
+printf '// TECHNICAL 19.7\n' > net/wit/deps/x/host.wit
 git add -A && git commit -qm base
 fail=0
 expect() { # expect <pattern> <present|absent> <what>

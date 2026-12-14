@@ -110,7 +110,9 @@ cut -f1 "$T/man" | while read -r f; do
 done
 
 # M9 code: section citations `(TECHNICAL n.m)` in tracked files other than Markdown.
-git grep -n -I -E 'TECHNICAL(\.md)?`? +(section +)?[0-9]+' -- . ':(exclude)*.md' > "$T/code" 2>/dev/null || :
+# Copies the project does not own cite their own sources: the synced factory (.claude/) and vendored
+# WIT dependencies (wit/deps/) are left out.
+git grep -n -I -E 'TECHNICAL(\.md)?`? +(section +)?[0-9]+' -- . ':(exclude)*.md' ':(exclude).claude/**' ':(exclude)**/wit/deps/**' ':(exclude)wit/deps/**' > "$T/code" 2>/dev/null || :
 # M10: the lines added to the documents since DIFF.
 : > "$T/diff"
 [ -n "$DIFF" ] && git diff -U0 "$DIFF" -- $(cut -f1 "$T/man") > "$T/diff" 2>/dev/null
