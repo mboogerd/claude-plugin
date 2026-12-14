@@ -103,6 +103,10 @@ cat > net/peers/TECHNICAL.md <<'X'
 Realises: net:F-PEER-1
 X
 printf '//! The sync loop (TECHNICAL 3.2), its peers (TECHNICAL 4.1).\n' > net/src/sync.rs
+mkdir -p .claude/factory wit/deps/other net/wit/deps/x
+printf '# e.g. TECHNICAL 6.6\n' > .claude/factory/x.sh
+printf '// TECHNICAL 19.4\n' > wit/deps/other/host.wit
+printf '// TECHNICAL 19.7\n' > net/wit/deps/x/host.wit
 git add -A && git commit -qm base
 fail=0
 expect() { # expect <pattern> <present|absent> <what>
@@ -142,6 +146,21 @@ expect 'ERROR M13 net/VISION.md:[0-9]+: a VISION cites no requirement id' presen
 sed -i.bak '/^## Success/,$d' spec/VISION.md && rm spec/VISION.md.bak
 sh "$HERE/spec-lint.sh" "$P" > "$P/out"
 expect 'ERROR M13 spec/VISION.md:0: the project VISION has no success section' present "M13 required section"
+
+# A flat project: a capability charter's Never id is bare.
+git checkout -q -- . && rm -rf flat && mkdir -p flat && cd flat && git init -q
+mkdir -p factory spec/lists
+printf '[spec]\nlevels = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\ncapabilities = ["spec/lists"]\n' > factory/config.toml
+printf '# Vision\nA list.\n## Goals\n- **V1 Lists.** A household keeps one list.\n## Non-goals\n- **VB1** Never a shop.\n## Success\n- One list.\n' > spec/VISION.md
+printf '# Functional\nSee [lists](lists/FUNCTIONAL.md).\n' > spec/FUNCTIONAL.md
+printf '# Technical\n## 1. Parts\nRealises: F-LIST-1\n' > spec/TECHNICAL.md
+printf '# lists: vision\nThe one place that knows the list.\n## Goals served\n| Goal | How |\n|---|---|\n| V1 | keeps it |\n## Responsibilities\n- knows the list.\n## Never\n- **VB2** Never prices: nobody does.\n## Success\n- It holds.\n' > spec/lists/VISION.md
+printf '# lists: functional\n## Requirements\n### 2.1 Lists (serves V1)\n- **F-LIST-1** A person adds an item.\n' > spec/lists/FUNCTIONAL.md
+printf '# lists: technical\n## 2. Store\nRealises: F-LIST-1\n' > spec/lists/TECHNICAL.md
+git add -A && git commit -qm flat
+sh "$HERE/spec-lint.sh" "$P/flat" > "$P/out"
+expect 'M13|M2' absent "flat project: a bare VB id on a capability Never line passes"
+cd "$P"
 
 # Not adopted: the capabilities are guessed from the folders.
 git checkout -q -- . && printf 'spec = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\n' > factory/config.toml
