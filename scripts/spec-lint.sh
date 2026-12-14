@@ -49,6 +49,9 @@ else
   done; done)
 fi
 SEV=WARN; [ $ADOPT = 1 ] && SEV=ERROR
+# [spec] records: one regex (a TOML string) for the ids of the project's records, for M12.
+RECRE=$(awk '/^[[:space:]]*\[/ { cur = $0; gsub(/[][[:space:]]/, "", cur); next }
+  cur == "spec" && /^[[:space:]]*records[[:space:]]*=/ { s = $0; sub(/^[^=]*=[[:space:]]*"/, "", s); sub(/"[[:space:]]*$/, "", s); print s; exit }' "$CONF" 2>/dev/null)
 say() { echo "$SEV $1 $2: $3" >> "$T/out"; }
 : > "$T/out"
 
@@ -105,7 +108,7 @@ git grep -n -I -E 'TECHNICAL(\.md)?`? +(section +)?[0-9]+' -- . ':(exclude)*.md'
 : > "$T/diff"
 [ -n "$DIFF" ] && git diff -U0 "$DIFF" -- $(cut -f1 "$T/man") > "$T/diff" 2>/dev/null
 
-awk -v SEV="$SEV" -v SUBS="$SUBS" -v TOPDIR="$TOP" -v MAN="$T/man" -v CODE="$T/code" -v DIFF="$T/diff" '
+awk -v SEV="$SEV" -v SUBS="$SUBS" -v TOPDIR="$TOP" -v RECRE="$RECRE" -v MAN="$T/man" -v CODE="$T/code" -v DIFF="$T/diff" '
 function out(c, loc, m) { print SEV " " c " " loc ": " m }
 function trim(s) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); return s }
 # scan(s): the ids in s, into TOK[1..n]; text in backticks was removed before.
@@ -164,6 +167,7 @@ BEGIN {
   VOC = "(^|[^a-z])(shall|ought to|try to|if possible|where possible|as appropriate|where appropriate|ideally|make sure|it is important|may not)([^a-z]|$)"
   CAPS = "(^|[^A-Za-z])(MUST|SHALL|SHOULD|NEVER|REQUIRED|CRITICAL|IMPORTANT)([^A-Za-z]|$)"
   OPENW = "(^|[^A-Za-z])(TODO|TBD|FIXME)([^A-Za-z]|$)"
+  HIST = "(^|[^A-Za-z0-9])(20[0-9][0-9]-[01][0-9]-[0-3][0-9]|(implemented|built|added|removed) in [A-Z]*[0-9]|until then|review r[0-9])"
   REF = "([A-Za-z0-9_-]+(/|[[:space:]]+))?TECHNICAL(\\.md)?`?:?[[:space:]]+(section[[:space:]]+)?[0-9]+(\\.[0-9]+)*"
   nd = 0
   while ((getline m < MAN) > 0) { split(m, x, "\t"); nd++; DP[nd] = x[1]; DS[nd] = x[2]; DR[nd] = x[3]; ISDOC[x[1]] = 1; DOCSC[x[1]] = x[2]
@@ -230,6 +234,10 @@ BEGIN {
         if (match(ls, VOC)) { wd = substr(ls, RSTART, RLENGTH); gsub(/^[^a-z]+|[^a-z]+$/, "", wd); out("M8", loc, "\"" wd "\" is not in the rule vocabulary (references/language.md)") }
         else if (match(s, CAPS)) { wd = substr(s, RSTART, RLENGTH); gsub(/^[^A-Z]+|[^A-Z]+$/, "", wd); out("M8", loc, "\"" wd "\" in capitals: capitals add no weight; write it lowercase") }
         if (sect != "open" && sect != "ndy" && match(s, OPENW)) out("M8", loc, "TODO or TBD outside an Open or Not designed yet section")
+        # M12: history in a contract: a date, a build status, a review round, or an id of the
+        # records of the project (`[spec] records`, a regex such as slice ids). Git and the records keep it.
+        if (role != "L" && (match(s, HIST) || (RECRE != "" && match(s, "(^|[^A-Za-z0-9])(" RECRE ")([^A-Za-z0-9]|$)"))))
+          { wd = substr(s, RSTART, RLENGTH); gsub(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/, "", wd); out("M12", loc, "\"" wd "\" is history: a contract says what holds today; the story goes to git, LOG.md or NOTES.md") }
       }
       # M9: section citations into a TECHNICAL of this set.
       r = raw

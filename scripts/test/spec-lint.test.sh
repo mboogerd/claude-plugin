@@ -104,4 +104,11 @@ git checkout -q -- . && printf 'spec = ["spec/VISION.md", "spec/FUNCTIONAL.md", 
 sh "$HERE/spec-lint.sh" "$P" > "$P/out"
 expect '^WARN' absent "unadopted project with guessed capabilities has no findings"
 expect 'not adopted' present "unadopted note"
+# History in a contract: a build status, a date, and an id of the records the config names.
+git checkout -q -- . && printf '[spec]\nlevels = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\nsubsystems = ["net"]\ncapabilities = ["net/sync", "net/peers"]\nrecords = "S[0-9]{3}"\n' > factory/config.toml
+printf 'Sync was implemented in S443 on 2026-12-01.\n' >> net/sync/TECHNICAL.md
+printf 'Peers came with S123.\n' >> net/peers/TECHNICAL.md
+sh "$HERE/spec-lint.sh" "$P" > "$P/out"
+expect 'ERROR M12 net/sync/TECHNICAL.md:[0-9]+: "implemented in S' present "M12 build status"
+expect 'ERROR M12 net/peers/TECHNICAL.md:[0-9]+: "S123" is history' present "M12 configured record id"
 exit $fail

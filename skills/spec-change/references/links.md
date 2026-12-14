@@ -20,6 +20,8 @@ capabilities = ["net/sync", "net/peers"]
   not have both.
 - `subsystems`: each folder holds `VISION.md`, `FUNCTIONAL.md` and `TECHNICAL.md`. Leave the key out
   for a flat project, which has only the project documents.
+- `records`: optional, one regex string for the ids of the project's records (slices, review rounds),
+  which `spec-lint` M12 then refuses in a contract.
 - `capabilities`: each folder holds `FUNCTIONAL.md` and `TECHNICAL.md` and no VISION; it sits in the
   project's spec folder or a subsystem's folder (`capabilities.md`). Leave the key out when no unit
   has split.
@@ -145,6 +147,7 @@ that only realises a parent (a library, an algorithm) is not a new concept.
 | M8 | no word outside the vocabulary, no capitals for weight, no TODO or TBD outside Open or Not designed yet |
 | M9 | relative links resolve; `TECHNICAL n.m` citations in documents and code name an existing section of that unit's TECHNICAL documents; the config's levels exist |
 | M11 | a section number is defined in only one TECHNICAL of a unit (its index and its capabilities) |
+| M12 | no history in a contract: a date, "implemented/built/added/removed in <step>", "until then", a review round, or an id that matches `[spec] records` (a regex for the project's record ids, such as slice ids `S[0-9]{3}`) |
 | M10 | with a base commit: bold phrases added since then that no terms table defines, as notes for `spec-check` J1 |
 
 It does not judge meaning: whether a parent motivates its child, a contradiction, a weakened level,
