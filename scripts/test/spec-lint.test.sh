@@ -107,6 +107,8 @@ mkdir -p .claude/factory wit/deps/other net/wit/deps/x
 printf '# e.g. TECHNICAL 6.6\n' > .claude/factory/x.sh
 printf '// TECHNICAL 19.4\n' > wit/deps/other/host.wit
 printf '// TECHNICAL 19.7\n' > net/wit/deps/x/host.wit
+mkdir -p ui-kit/src && printf '// see spec/TECHNICAL.md section 6\n' > ui-kit/src/kit.ts
+printf 'vendored = ["ui-kit/**"]\n' >> factory/config.toml
 git add -A && git commit -qm base
 fail=0
 expect() { # expect <pattern> <present|absent> <what>
@@ -163,7 +165,7 @@ expect 'M13|M2' absent "flat project: a bare VB id on a capability Never line pa
 cd "$P"
 
 # Not adopted: the capabilities are guessed from the folders.
-git checkout -q -- . && printf 'spec = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\n' > factory/config.toml
+git checkout -q -- . && printf 'spec = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\n' > factory/config.toml && rm -r ui-kit
 sh "$HERE/spec-lint.sh" "$P" > "$P/out"
 expect '^WARN' absent "unadopted project with guessed capabilities has no findings"
 expect 'not adopted' present "unadopted note"
