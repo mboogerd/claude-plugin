@@ -215,8 +215,8 @@ BEGIN {
       }
       sect = (k3 != "") ? k3 : k2
       # M13: the Never lines of a charter carry an id; a VISION holds no file path.
-      if (role == "V" && sect == "never" && raw ~ /^[[:space:]]*[-*+][[:space:]]/ && raw !~ /^[[:space:]]*[-*+][[:space:]]+\*\*[a-z0-9_-]+:VB[0-9]+\*\*/)
-        out("M13", loc, "a Never line starts with its id: - **<unit>:VB<n>** Never <thing>: <owner> does (references/vision.md)")
+      if (role == "V" && sect == "never" && raw ~ /^[[:space:]]*[-*+][[:space:]]/ && raw !~ /^[[:space:]]*[-*+][[:space:]]+\*\*([a-z0-9_-]+:)?VB[0-9]+\*\*/)
+        out("M13", loc, "a Never line starts with its id: - **<unit>:VB<n>** (bare **VB<n>** in a flat project) Never <thing>: <owner> does (references/vision.md)")
       if (role == "V" && match(raw, VPATHRE)) { wd = substr(raw, RSTART, RLENGTH); gsub(/^[^A-Za-z0-9_.]+|[^A-Za-z0-9]+$/, "", wd); out("M13", loc, "a VISION holds no file path or link to a lower document (" wd ")") }
       if (role == "F" && s ~ /^[[:space:]]*[*_]*[Ss]erves:/) { n = scan(s); for (i = 1; i <= n; i++) { SERV[area] = SERV[area] " " TOK[i]; SERVED[TOK[i]] = 1 } }
       # M7: terms tables are the tables whose first header cell is "Term".
