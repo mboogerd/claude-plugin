@@ -70,6 +70,10 @@ or (C) in the template.
 
 ## Template
 
+Copy it, then fill it in; `spec-lint` M13 checks its sections, their order, the Never ids and the
+references a VISION must not hold. What it cannot check (technology, part names, a uniqueness claim
+that is not one) the fresh reviewer of `spec-change` step 5 checks.
+
 (P) project only, (S) subsystem and capability (C) charters; unmarked: all.
 
 ```

@@ -107,6 +107,10 @@ One coherent change across every file in the impact set.
 
 - Write each statement at the level and certainty from step 2, with its reason, in the shape of its
   document file (an EARS requirement, a charter line, a decision row).
+- A new document starts as a verbatim copy of its template (`vision.md`, `functional.md`,
+  `technical.md`, `capabilities.md`), filled in: never written from memory of it. Keep its section
+  names and order; add no section it lacks. A rule about what a document holds or omits is checked
+  against that template's table, line by line, before you show it.
 - Give a new item the next unused id of its area; never reuse a retired one (`LOG.md`): tests,
   commits and records still cite the old one.
 - Apply C1 to C4 (`links.md`, "New concepts") to each new concept:
@@ -146,7 +150,12 @@ One coherent change across every file in the impact set.
    it in step 6 with why it stands.
 3. Apply the reviewer checklist of `language.md` to each rule you wrote or moved, and compare each
    moved sentence's level before and after.
-4. Run the split check (`capabilities.md`) on each unit or capability whose FUNCTIONAL or TECHNICAL
+4. For each document the change set creates, and each VISION it rewrites, have a fresh reviewer
+   (a subagent that did not write it) compare it with its template and the criteria of its
+   reference, given only the two files: the sections, their order, what each must and must not
+   hold (technology, file paths, part names, requirement ids, history). `spec-lint` M13 checks the
+   mechanical part; the reviewer checks the rest. Fix each finding before you show anything.
+5. Run the split check (`capabilities.md`) on each unit or capability whose FUNCTIONAL or TECHNICAL
    the change set edits. It always runs and always leaves a line in the `LOG.md` entry: either
    `split check: none (<the test that failed>)`, or the split, which you take as its own commit
    after the content commit and show in step 6 with the four tests and their evidence. Never mix

@@ -147,6 +147,7 @@ that only realises a parent (a library, an algorithm) is not a new concept.
 | M8 | no word outside the vocabulary, no capitals for weight, no TODO or TBD outside Open or Not designed yet |
 | M9 | relative links resolve; `TECHNICAL n.m` citations in documents and code name an existing section of that unit's TECHNICAL documents; the config's levels exist |
 | M11 | a section number is defined in only one TECHNICAL of a unit (its index and its capabilities) |
+| M13 | a VISION follows its template (`vision.md`): only the template's sections, in its order, the required ones present (project: Goals, Non-goals, Success; charter: Goals served, Responsibilities, Never, Success); each Never line of a charter starts with its `<unit>:VB<n>` id; no file path, link to a lower document, TECHNICAL section or requirement id |
 | M12 | no history in a contract: a date, "implemented/built/added/removed in <step>", "until then", a review round, or an id that matches `[spec] records` (a regex for the project's record ids, such as slice ids `S[0-9]{3}`) |
 | M10 | with a base commit: bold phrases added since then that no terms table defines, as notes for `spec-check` J1 |
 

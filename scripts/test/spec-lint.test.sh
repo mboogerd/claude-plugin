@@ -11,8 +11,13 @@ mkdir -p factory spec net/sync net/peers net/src
 printf '[spec]\nlevels = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\nsubsystems = ["net"]\ncapabilities = ["net/sync", "net/peers"]\n' > factory/config.toml
 cat > spec/VISION.md <<'X'
 # Vision
+A list for a household, unlike a shared spreadsheet.
 ## Goals
 - **V1 Lists.** A household keeps one list.
+## Non-goals
+- **VB1** Never a shop.
+## Success
+- A household of three keeps one list for a week.
 X
 cat > spec/FUNCTIONAL.md <<'X'
 # Functional
@@ -27,10 +32,17 @@ Realises: F-LIST-1
 X
 cat > net/VISION.md <<'X'
 # net: vision
+net is the one place that carries the list between devices.
 ## Goals served
 | Goal | How |
 |---|---|
 | V1 | carries the list |
+## Responsibilities
+- does carrying the list between devices.
+## Never
+- **net:VB1** Never keeps the list: the store does.
+## Success
+- An item added on one device shows on the other.
 X
 cat > net/FUNCTIONAL.md <<'X'
 # net: functional
@@ -49,14 +61,21 @@ cat > net/TECHNICAL.md <<'X'
 Realises: net:F-NET-1
 See TECHNICAL 3.2 for sync and peers TECHNICAL 4.1.
 X
-for c in sync peers; do cat > net/$c/VISION.md <<X
-# net/$c: charter
+n=2; for c in sync peers; do cat > net/$c/VISION.md <<X
+# net $c: vision
+The $c capability is the one place that knows $c.
 ## Goals served
 | Goal | How |
 |---|---|
 | V1 | keeps the list in $c |
+## Responsibilities
+- knows $c.
+## Never
+- **net:VB$n** Never keeps the list: the store does.
+## Success
+- $c holds after a restart.
 X
-done
+n=3; done
 cat > net/sync/FUNCTIONAL.md <<'X'
 # net sync: functional
 ## Requirements
@@ -108,6 +127,21 @@ expect 'ERROR M6 net/peers/VISION.md:0: the charter net/peers/VISION.md cites no
 rm net/sync/VISION.md; sh "$HERE/spec-lint.sh" "$P" > "$P/out"
 expect "ERROR M6 factory/config.toml:1: capability net/sync has no net/sync/VISION.md" present "M6 capability without a charter"
 git checkout -q -- net
+
+# A VISION off its template: a section the template lacks, one out of order, a Never line without
+# an id, a file path, and a requirement id.
+git checkout -q -- .
+printf '## Boundaries\n- never this\n## Role\nHolder.\n' >> net/sync/VISION.md
+awk '{ print } /^- \*\*net:VB1\*\*/ { print "- Never that: see net/FUNCTIONAL.md and net:F-PEER-1." }' net/VISION.md > net/v && mv net/v net/VISION.md
+sh "$HERE/spec-lint.sh" "$P" > "$P/out"
+expect 'ERROR M13 net/sync/VISION.md:[0-9]+: "boundaries" is not a section of the charter template' present "M13 unknown section"
+expect 'ERROR M13 net/sync/VISION.md:[0-9]+: "role" is out of the template order' present "M13 order"
+expect 'ERROR M13 net/VISION.md:[0-9]+: a Never line starts with its id' present "M13 Never id"
+expect 'ERROR M13 net/VISION.md:[0-9]+: a VISION holds no file path' present "M13 file path"
+expect 'ERROR M13 net/VISION.md:[0-9]+: a VISION cites no requirement id' present "M13 requirement id"
+sed -i.bak '/^## Success/,$d' spec/VISION.md && rm spec/VISION.md.bak
+sh "$HERE/spec-lint.sh" "$P" > "$P/out"
+expect 'ERROR M13 spec/VISION.md:0: the project VISION has no success section' present "M13 required section"
 
 # Not adopted: the capabilities are guessed from the folders.
 git checkout -q -- . && printf 'spec = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]\n' > factory/config.toml
