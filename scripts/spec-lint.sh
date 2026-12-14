@@ -176,6 +176,13 @@ BEGIN {
   OPENW = "(^|[^A-Za-z])(TODO|TBD|FIXME)([^A-Za-z]|$)"
   HIST = "(^|[^A-Za-z0-9])(20[0-9][0-9]-[01][0-9]-[0-3][0-9]|(implemented|built|added|removed) in [A-Z]*[0-9]|until then|review r[0-9])"
   REF = "([A-Za-z0-9_-]+(/|[[:space:]]+))?TECHNICAL(\\.md)?`?:?[[:space:]]+(section[[:space:]]+)?[0-9]+(\\.[0-9]+)*"
+  # M13: the sections a VISION may hold, in template order (references/vision.md), and those it must.
+  split("why goals non-goals trade-offs priorities success later open", VPL, " ")
+  split("why role goals-served responsibilities secrets never collaborators success later open", VSL, " ")
+  for (i in VPL) VPI[VPL[i]] = i
+  for (i in VSL) VSI[VSL[i]] = i
+  VPREQ = "goals non-goals success"; VSREQ = "goals-served responsibilities never success"
+  VPATHRE = "(^|[^A-Za-z0-9_])[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*\\.(md|rs|toml|wit|json|ts|js|py|sh)([^A-Za-z0-9]|$)"
   nd = 0
   while ((getline m < MAN) > 0) { split(m, x, "\t"); nd++; DP[nd] = x[1]; DS[nd] = x[2]; DR[nd] = x[3]; ISDOC[x[1]] = 1; DOCSC[x[1]] = x[2]
     if (x[3] == "T") { HAST[x[2]] = 1; if (!(x[2] in TP)) TP[x[2]] = x[1]; else MULTI[x[2]] = 1 }
@@ -192,7 +199,8 @@ BEGIN {
       if (raw ~ /^#+[[:space:]]/) {
         match(raw, /^#+/); lev = RLENGTH
         t = tolower(raw); sub(/^#+[[:space:]]+/, "", t); sub(/^[0-9.]+[[:space:]]*/, "", t)
-        kind = (t ~ /not designed yet/) ? "ndy" : (t ~ /^open/) ? "open" : (t ~ /^later/) ? "later" : (t ~ /goals served/) ? "gs" : ""
+        kind = (t ~ /not designed yet/) ? "ndy" : (t ~ /^open/) ? "open" : (t ~ /^later/) ? "later" : (t ~ /goals served/) ? "gs" : (t ~ /^never/) ? "never" : ""
+        if (role == "V" && lev == 2) vsection(path, t, loc, sc)
         if (lev <= 2) { closeh2(); k2 = kind; k3 = ""; if (lev == 2) { h2line = ln; h2title = trim(substr(raw, 3)); h2real = 0; h2kind = kind } }
         else if (lev == 3) k3 = kind
         num = raw; sub(/^#+[[:space:]]+/, "", num)
@@ -204,6 +212,10 @@ BEGIN {
         interms = 0
       }
       sect = (k3 != "") ? k3 : k2
+      # M13: the Never lines of a charter carry an id; a VISION holds no file path.
+      if (role == "V" && sect == "never" && raw ~ /^[[:space:]]*[-*+][[:space:]]/ && raw !~ /^[[:space:]]*[-*+][[:space:]]+\*\*[a-z0-9_-]+:VB[0-9]+\*\*/)
+        out("M13", loc, "a Never line starts with its id: - **<unit>:VB<n>** Never <thing>: <owner> does (references/vision.md)")
+      if (role == "V" && match(raw, VPATHRE)) { wd = substr(raw, RSTART, RLENGTH); gsub(/^[^A-Za-z0-9_.]+|[^A-Za-z0-9]+$/, "", wd); out("M13", loc, "a VISION holds no file path or link to a lower document (" wd ")") }
       if (role == "F" && s ~ /^[[:space:]]*[*_]*[Ss]erves:/) { n = scan(s); for (i = 1; i <= n; i++) { SERV[area] = SERV[area] " " TOK[i]; SERVED[TOK[i]] = 1 } }
       # M7: terms tables are the tables whose first header cell is "Term".
       if (raw ~ /^[[:space:]]*\|/) {
@@ -226,6 +238,7 @@ BEGIN {
       n = scan(s); skip = defd
       for (i = 1; i <= n; i++) {
         t = TOK[i]; if (t == skip) { skip = ""; continue }
+        if (role == "V" && kindof(t) == "F") out("M13", loc, "a VISION cites no requirement id (" t "): it outlives each design")
         if (!((t SUBSEP loc) in SEEN)) { SEEN[t SUBSEP loc] = 1; NC++; CL[NC] = t; CLOC[NC] = loc }
         if (role == "T" && sect == "ndy") DEFER[t] = 1
         if (role == "F" && sect == "later") LATER[t] = 1
@@ -254,6 +267,7 @@ BEGIN {
         match(hit, /[0-9]+(\.[0-9]+)*$/); nm = substr(hit, RSTART, RLENGTH)
         tg = reftarget(hit, sc)
         if (tg != "") { NR2++; RT[NR2] = tg; RN[NR2] = nm; RL[NR2] = loc }
+        if (role == "V") out("M13", loc, "a VISION cites no TECHNICAL section: it outlives each design")
       }
       LTXT[++NL] = tolower(s); LLOC[NL] = loc; LTERM[NL] = interms
     }
@@ -270,7 +284,20 @@ BEGIN {
     }
   }
 }
+function vsection(path, t, loc, sc,   h, ix, ch, k, best) {
+  ch = (sc != "-" || (path in CAPV)); VKIND[path] = ch ? "S" : "P"
+  h = t; sub(/[[:space:]]*[(:,].*$/, "", h); gsub(/[[:space:]]+/, "-", h)
+  ix = ""
+  if (ch) { for (k in VSI) if ((h == k || index(h, k "-") == 1) && length(k) > length(best)) best = k }
+  else { for (k in VPI) if ((h == k || index(h, k "-") == 1) && length(k) > length(best)) best = k }
+  if (best != "") { h = best; ix = ch ? VSI[h] : VPI[h] }
+  if (ix == "") { out("M13", loc, "\"" h "\" is not a section of the " (ch ? "charter" : "project VISION") " template (references/vision.md)"); return }
+  if (ix < VLAST[path]) out("M13", loc, "\"" h "\" is out of the template order (references/vision.md)")
+  VLAST[path] = ix; VHAS[path SUBSEP h] = 1
+}
 END {
+  for (p in VKIND) { nq = split(VKIND[p] == "S" ? VSREQ : VPREQ, q, " ")
+    for (i = 1; i <= nq; i++) if (!((p SUBSEP q[i]) in VHAS)) out("M13", p ":0", "the " (VKIND[p] == "S" ? "charter" : "project VISION") " has no " q[i] " section (references/vision.md)") }
   for (t in RET) if (t in DEF) out("M1", DEF[t], t " is retired (" RET[t] ") and defined again")
   for (c = 1; c <= NC; c++) { t = CL[c]
     if (t in DEF) continue
