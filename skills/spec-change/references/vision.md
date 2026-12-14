@@ -58,6 +58,11 @@ It must not hold technology, libraries, types, traits, file paths, section numbe
 or requirement ids of its own FUNCTIONAL: a charter decides where work goes and outlives each
 design.
 
+## Capabilities have none
+
+A project has one VISION; a subsystem has its charter. A capability (`capabilities.md`) has no
+VISION: its unit's VISION or charter governs it, and the index row states its responsibility.
+
 ## Template
 
 (P) project only, (S) subsystem only; unmarked: both.

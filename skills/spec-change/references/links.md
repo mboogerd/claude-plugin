@@ -12,6 +12,7 @@ as in `language.md`.
 [spec]
 levels = ["spec/VISION.md", "spec/FUNCTIONAL.md", "spec/TECHNICAL.md"]
 subsystems = ["net", "log"]
+capabilities = ["net/sync", "net/peers"]
 ```
 
 - `levels`: the project's three documents, highest first (why, what, how). The table replaces the
@@ -19,6 +20,9 @@ subsystems = ["net", "log"]
   not have both.
 - `subsystems`: each folder holds `VISION.md`, `FUNCTIONAL.md` and `TECHNICAL.md`. Leave the key out
   for a flat project, which has only the project documents.
+- `capabilities`: each folder holds `FUNCTIONAL.md` and `TECHNICAL.md` and no VISION; it sits in the
+  project's spec folder or a subsystem's folder (`capabilities.md`). Leave the key out when no unit
+  has split.
 - Records beside them: `LOG.md` next to the project `VISION` and in each subsystem folder;
   `ACCEPTED.md` next to the project `VISION`.
 
@@ -40,6 +44,8 @@ subsystems = ["net", "log"]
   engine without being a goal.
 - A V-shaped or F-shaped name that is not an item must not be written bare in a spec (a probe
   "V27"): `spec-lint` reads it as a citation of a goal that does not exist.
+- A capability's ids carry its unit's prefix, and an item keeps its id when it moves between
+  capabilities of one unit (`capabilities.md`).
 - Ids are never reused and never renumbered: tests, commits, records and other projects cite them.
   A removed item's id is retired with a line in `LOG.md` (below), and `spec-lint` M1 fails if it
   comes back.
@@ -59,7 +65,9 @@ by an LLM alone are not used either: they reach about F1 0.8, and each miss is a
   that needs it: `- F-SYNC-4: not designed yet; the slice that builds it designs it.` It holds no
   design. The slice that designs it removes the entry in the same change.
 - A subsystem VISION has a `## Goals served` table; each row names a project goal id.
-- Code cites TECHNICAL sections in its `//!` line (`(TECHNICAL 4.3)`), not requirement ids. A test
+- Code cites TECHNICAL sections in its `//!` line (`(TECHNICAL 4.3)`), not requirement ids. A unit
+  numbers its sections once across its index and its capabilities, so the citation needs no file
+  name (`capabilities.md`). A test
   that proves a requirement should name its id in its name or doc comment: it is the one link from
   code that makes "a requirement with no test" findable.
 
@@ -132,10 +140,11 @@ that only realises a parent (a library, an algorithm) is not a new concept.
 | M3 | every FUNCTIONAL area with requirements has a `serves`; every TECHNICAL `##` section has `Realises:` (Not designed yet, Open and Later are exempt) |
 | M4 | every requirement is realised (`Realises:`) or under Not designed yet, unless it sits under Later |
 | M5 | every goal is served by an area, or cited under a FUNCTIONAL Later |
-| M6 | every subsystem has its three files and a Goals served that names a project goal |
+| M6 | every subsystem has its three files and a Goals served that names a project goal; every capability has its two files, no VISION, and a link from its unit's FUNCTIONAL |
 | M7 | each term defined once; no rejected synonym in use |
 | M8 | no word outside the vocabulary, no capitals for weight, no TODO or TBD outside Open or Not designed yet |
-| M9 | relative links resolve; `TECHNICAL n.m` citations in documents and code name an existing section; the config's levels exist |
+| M9 | relative links resolve; `TECHNICAL n.m` citations in documents and code name an existing section of that unit's TECHNICAL documents; the config's levels exist |
+| M11 | a section number is defined in only one TECHNICAL of a unit (its index and its capabilities) |
 | M10 | with a base commit: bold phrases added since then that no terms table defines, as notes for `spec-check` J1 |
 
 It does not judge meaning: whether a parent motivates its child, a contradiction, a weakened level,

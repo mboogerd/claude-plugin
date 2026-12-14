@@ -1,7 +1,7 @@
 #!/bin/sh
 # .claude/factory/spec-lint.sh [--diff <base>] [<project root>]: the mechanical checks M1 to M10 of a
 # project's VISION, FUNCTIONAL and TECHNICAL documents (skills/spec-change/references/links.md, "What
-# spec-lint checks"). Reads `[spec]` `levels` and `subsystems` from factory/config.toml. A project
+# spec-lint checks"). Reads `[spec]` `levels`, `subsystems` and `capabilities` from factory/config.toml. A project
 # without `[spec]` is not adopted yet: every finding is then a warning and it exits 0, so a gate can
 # run it before spec-adopt has. Prints `ERROR|WARN|NOTE <check> <file>:<line>: <what>` lines, then
 # `SPEC-LINT PASS|FAIL (...)`; exits 1 when there is an error. BASE (as check.sh sets it) or --diff
@@ -33,7 +33,7 @@ conf() {
 
 LEVELS=$(conf spec levels)
 if [ -n "$LEVELS" ]; then
-  ADOPT=1; SUBS=$(conf spec subsystems | tr '\n' ' ')
+  ADOPT=1; SUBS=$(conf spec subsystems | tr '\n' ' '); CAPS=$(conf spec capabilities | tr '\n' ' ')
 else
   ADOPT=0; LEVELS=$(conf "" spec)
   [ -n "$LEVELS" ] || LEVELS="spec/VISION.md spec/FUNCTIONAL.md spec/TECHNICAL.md"
@@ -42,6 +42,11 @@ else
   SUBS=$(for d in */; do d=${d%/}
     [ "$d" != "$TOP" ] && [ -f "$d/VISION.md" ] && [ -f "$d/FUNCTIONAL.md" ] && printf '%s ' "$d"
   done)
+  # and the capabilities from the folders inside the project's or a subsystem's folder that hold a
+  # FUNCTIONAL.md beside a TECHNICAL.md and no VISION.md.
+  CAPS=$(for u in $TOP $SUBS; do for d in "$u"/*/; do d=${d%/}
+    [ -f "$d/FUNCTIONAL.md" ] && [ -f "$d/TECHNICAL.md" ] && [ ! -f "$d/VISION.md" ] && printf '%s ' "$d"
+  done; done)
 fi
 SEV=WARN; [ $ADOPT = 1 ] && SEV=ERROR
 say() { echo "$SEV $1 $2: $3" >> "$T/out"; }
@@ -65,6 +70,22 @@ for s in $SUBS; do
   done
   [ -f "$s/LOG.md" ] && printf '%s\t%s\tL\n' "$s/LOG.md" "$s" >> "$T/man"
 done
+# A capability is a folder inside its unit (the project's spec folder or a subsystem's) with its own
+# FUNCTIONAL and TECHNICAL and no VISION: its unit's VISION governs it, its ids carry its unit's
+# prefix, and its unit's FUNCTIONAL (the index) links it (references/capabilities.md).
+for c in $CAPS; do
+  u=$(dirname "$c"); sc=-
+  case " $SUBS " in *" $u "*) sc=$u ;; *) [ "$u" = "$TOP" ] || { say M6 "$CONF:1" "capability $c lies in neither the project's folder nor a subsystem's"; continue; } ;; esac
+  [ -f "$c/VISION.md" ] && say M6 "$c/VISION.md:1" "a capability has no VISION: the vision of its unit governs it"
+  for r in F T; do
+    f=$c/FUNCTIONAL.md; [ $r = T ] && f=$c/TECHNICAL.md
+    if [ -f "$f" ]; then printf '%s\t%s\t%s\n' "$f" "$sc" "$r" >> "$T/man"
+    else say M6 "$CONF:1" "capability $c has no $f"; fi
+  done
+  idx=$u/FUNCTIONAL.md; [ "$sc" = - ] && idx=$(echo "$LEVELS" | sed -n 2p)
+  n=$(basename "$c")
+  [ -f "$idx" ] && ! grep -qE "\]\(\.?/?$n/" "$idx" && say M6 "$idx:1" "the index does not link its capability $n ($n/FUNCTIONAL.md)"
+done
 [ -s "$T/man" ] || { echo "spec-lint: no spec documents found in $ROOT"; exit 0; }
 
 # M9 links: every relative link in the documents points at a file or folder that exists.
@@ -84,7 +105,7 @@ git grep -n -I -E 'TECHNICAL(\.md)?`? +(section +)?[0-9]+' -- . ':(exclude)*.md'
 : > "$T/diff"
 [ -n "$DIFF" ] && git diff -U0 "$DIFF" -- $(cut -f1 "$T/man") > "$T/diff" 2>/dev/null
 
-awk -v SEV="$SEV" -v SUBS="$SUBS" -v MAN="$T/man" -v CODE="$T/code" -v DIFF="$T/diff" '
+awk -v SEV="$SEV" -v SUBS="$SUBS" -v TOPDIR="$TOP" -v MAN="$T/man" -v CODE="$T/code" -v DIFF="$T/diff" '
 function out(c, loc, m) { print SEV " " c " " loc ": " m }
 function trim(s) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); return s }
 # scan(s): the ids in s, into TOK[1..n]; text in backticks was removed before.
@@ -111,14 +132,20 @@ function closeh2() {
     out("M3", path ":" h2line, "section \"" h2title "\" has no Realises: line")
   h2line = 0
 }
-# reftarget(hit, own): the TECHNICAL a section citation points at, "" when it lies outside this set.
-function reftarget(hit, own,   w, sep) {
-  if (!match(hit, /^[A-Za-z0-9_-]+[\/[:space:]]/)) return TP[own]
+# reftarget(hit, own): the unit whose TECHNICAL documents a section citation points at, "" when it
+# lies outside this set. The section numbers of a unit are unique across its own TECHNICAL and those of its
+# capabilities, so "TECHNICAL 6.6" resolves in whichever of them holds 6.6.
+function reftarget(hit, own,   w, sep, u) {
+  if (!match(hit, /^[A-Za-z0-9_-]+[\/[:space:]]/)) return (own in HAST) ? own : ""
   w = substr(hit, 1, RLENGTH - 1); sep = substr(hit, RLENGTH, 1)
-  if (w in ISSUB) return TP[w]
-  if (sep == "/") return ISDOC[w "/TECHNICAL.md"] ? w "/TECHNICAL.md" : ""
-  if (w == "project" || w == "spec") return TP["-"]
-  return (w ~ /[-_]/) ? "" : TP[own]
+  if (w in ISSUB) return (w in HAST) ? w : ""
+  if (sep == "/") {
+    if (ISDOC[w "/TECHNICAL.md"]) return DOCSC[w "/TECHNICAL.md"]
+    u = (own == "-") ? TOPDIR : own
+    return ISDOC[u "/" w "/TECHNICAL.md"] ? own : ""
+  }
+  if (w == "project" || w == "spec") return ("-" in HAST) ? "-" : ""
+  return (w ~ /[-_]/) ? "" : ((own in HAST) ? own : "")
 }
 function define(t,   k) {
   k = kindof(t)
@@ -139,7 +166,9 @@ BEGIN {
   OPENW = "(^|[^A-Za-z])(TODO|TBD|FIXME)([^A-Za-z]|$)"
   REF = "([A-Za-z0-9_-]+(/|[[:space:]]+))?TECHNICAL(\\.md)?`?:?[[:space:]]+(section[[:space:]]+)?[0-9]+(\\.[0-9]+)*"
   nd = 0
-  while ((getline m < MAN) > 0) { split(m, x, "\t"); nd++; DP[nd] = x[1]; DS[nd] = x[2]; DR[nd] = x[3]; ISDOC[x[1]] = 1; if (x[3] == "T") TP[x[2]] = x[1]; if (x[3] == "V") VDOC[x[2]] = 1 }
+  while ((getline m < MAN) > 0) { split(m, x, "\t"); nd++; DP[nd] = x[1]; DS[nd] = x[2]; DR[nd] = x[3]; ISDOC[x[1]] = 1; DOCSC[x[1]] = x[2]
+    if (x[3] == "T") { HAST[x[2]] = 1; if (!(x[2] in TP)) TP[x[2]] = x[1]; else MULTI[x[2]] = 1 }
+    if (x[3] == "V") VDOC[x[2]] = 1 }
   for (d = 1; d <= nd; d++) {
     path = DP[d]; sc = DS[d]; role = DR[d]
     fence = 0; k2 = ""; k3 = ""; area = ""; h2line = 0; interms = 0; ln = 0
@@ -156,7 +185,9 @@ BEGIN {
         if (lev <= 2) { closeh2(); k2 = kind; k3 = ""; if (lev == 2) { h2line = ln; h2title = trim(substr(raw, 3)); h2real = 0; h2kind = kind } }
         else if (lev == 3) k3 = kind
         num = raw; sub(/^#+[[:space:]]+/, "", num)
-        if (match(num, /^[0-9]+(\.[0-9]+)*/)) HNUM[path SUBSEP substr(num, 1, RLENGTH)] = 1
+        if (role == "T" && match(num, /^[0-9]+(\.[0-9]+)*/)) { hn = sc SUBSEP substr(num, 1, RLENGTH)
+          if ((hn in HNUM) && HNUM[hn] != path) out("M11", loc, "section " substr(num, 1, RLENGTH) " is numbered in " HNUM[hn] " too: a unit numbers its sections once across its capabilities")
+          else HNUM[hn] = path }
         area = loc; AREAT[area] = trim(raw)
         p = index(tolower(s), "serves"); if (p && role == "F") { n = scan(substr(s, p)); for (i = 1; i <= n; i++) { SERV[area] = SERV[area] " " TOK[i]; SERVED[TOK[i]] = 1 } }
         interms = 0
@@ -243,7 +274,7 @@ END {
   for (i = 1; i <= ns; i++) if ((SL[i] in VDOC) && !(SL[i] in GSV)) out("M6", SL[i] "/VISION.md:0", "the vision of " SL[i] " maps to no project goal under Goals served")
   for (w in REJ) for (i = 1; i <= NL; i++) if (!LTERM[i] && match(LTXT[i], "(^|[^a-z])" w "([^a-z]|$)"))
     out("M7", LLOC[i], "\"" w "\" is a rejected synonym (" REJLOC[w] ": " REJ[w] ")")
-  for (i = 1; i <= NR2; i++) if (!((RT[i] SUBSEP RN[i]) in HNUM)) out("M9", RL[i], RT[i] " has no section " RN[i])
+  for (i = 1; i <= NR2; i++) if (!((RT[i] SUBSEP RN[i]) in HNUM)) out("M9", RL[i], TP[RT[i]] (RT[i] in MULTI ? " and its capabilities have" : " has") " no section " RN[i])
   # M10: bold phrases added since the base that no terms table defines, as input for spec-check J1.
   while ((getline g < DIFF) > 0) {
     if (g ~ /^\+\+\+ /) { df = g; sub(/^\+\+\+ (b\/)?/, "", df); continue }

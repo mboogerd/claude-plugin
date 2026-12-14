@@ -14,7 +14,7 @@ Update after a push: `claude plugin marketplace update mboogerd && claude plugin
 ## Layout
 
 - `skills/`: one folder per skill.
-- `scripts/`: `spec-lint.sh` and `spec-quotes.sh`, used by the spec skills, and `spec-trace.sh`, the
+- `scripts/`: `spec-lint.sh` (`scripts/test/spec-lint.test.sh` checks its capabilities) and `spec-quotes.sh`, used by the spec skills, and `spec-trace.sh`, the
   requirement trace the deputy runs on every wake (`scripts/test/spec-trace.test.sh` checks it).
   `codex-cloud.sh` runs the deputy's Codex Cloud tasks (`skills/deputy/dispatch.md`, 4c;
   `scripts/test/codex-cloud.test.sh` checks it). The
