@@ -1,6 +1,6 @@
 ---
 name: decompose
-description: Drives work across the projects of this collection (projects.toml) from desired end-user behaviour down, on the Mac. Splits the human's intent into stories, each demoable on a real app; traces each story's demands layer by layer to the primitives it needs; lands each demand where a charter covers it; ranks stories by the demand they build; and hands each story's parts, bottom-up, to the projects' deputies. Keeps it all in a ledger file, initiatives/<slug>.md. Use when the user says "/decompose", or brings work that may need more than one project.
+description: Drives work across the projects of this collection (projects.toml) from desired end-user behaviour down, on the Mac. Splits the human's intent into stories, each demoable on a real app; traces each story's demands layer by layer to the primitives it needs; lands each demand where a charter covers it; ranks stories by the demand they build; and hands each story's parts, bottom-up, to the projects' deputies. Keeps it all in a ledger file, initiatives/<slug>.md. Use when the user says "/decompose", or brings work that may need more than one project; work that lands in one project goes to its deputy, with no ledger.
 ---
 
 # /decompose [<initiative slug>]
@@ -29,15 +29,18 @@ The collection is the repository that lists the projects. Find it with this plug
 root is two folders up from the base directory this skill loaded from. It prints the folder whose
 `projects.toml` lists the projects (`FACTORY_COLLECTION` overrides it); when it finds none, ask the
 human for the path. Call it home. Its
-`projects.toml` gives each
-project a charter (`owns`, `never`, `provides`, `consumes`) copied from the project's vision.
+`projects.toml` lists each project (`path`, `remote`, `status`, `vision`) and its interfaces
+(`provides`, `consumes`). A project's charter is its VISION itself: its one-paragraph statement and
+Goals say what it owns, its Non-goals what it never does (`skills/spec-change/references/placement.md`
+in this plugin, "One test at every level"). Nothing copies them, so there is no copy to go stale.
 
 You own the human's intent, its stories, the demands between layers, the split into parts, the
 contracts between parts, the order of the stories and the routing. You write three things: `initiatives/<slug>.md` (the ledger),
-`initiatives/FAILURES.md`, and the charter fields of `projects.toml`. You must not sketch slices,
+`initiatives/FAILURES.md`, and the `provides` and `consumes` fields of `projects.toml`. You must not sketch slices,
 edit a project's `PLAN.md` or specs, or talk to build teams: each project's deputy owns those
 (the deputy skill of this plugin, `skills/deputy/SKILL.md`), and a second writer there changes its plan behind its back.
-You must not route to a project's subsystems: its deputy routes among them from their visions.
+You must not route to a project's subsystems or capabilities: its deputy places work among
+them with the same charter test, one level down (`placement.md`).
 You run only on the Mac, like the deputy: you read every project's local checkout, and cloud
 sessions cannot answer you (`factory/bin/sync.sh` does not copy you into projects).
 
@@ -45,11 +48,9 @@ sessions cannot answer you (`factory/bin/sync.sh` does not copy you into project
 
 1. Read `projects.toml`. Match against projects with `status` `active` or `incubating`; an
    `archived` project only when the human names it.
-2. Staleness check, for each project you are about to rely on: compare its `charter_from` with
-   `git -C <path> log -1 --format=%h -- <vision>`. When they differ, you must re-derive the charter
-   before you match against it: the charter is a copy, and the vision wins. Read
-   `git -C <path> diff <charter_from> -- <vision>`, update the charter in the vision's words and its
-   `charter_from`, and tell the human each changed `owns` or `never` line in one line.
+2. For each project you are about to match against, read the statement, Goals and Non-goals of its
+   VISION (`vision` in `projects.toml`), once per turn. Those lines are its charter; quote them as
+   written.
 3. Open the ledger: the slug the human gave, else the initiative this conversation is about, else a
    new one (section 5). Read status lines of parts in flight (section 10).
 
@@ -90,10 +91,10 @@ is built in the story that first shows it working, never ahead of it, and never 
 foundations first.
 
 **Demands.** For each story, trace what it needs, top down, one layer at a time:
-1. The surface: the project whose charter `owns` the user-facing behaviour. Consult it with the story
+1. The surface: the project whose VISION owns the user-facing behaviour. Consult it with the story
    (section 6). Its part is what it builds; each of its `NEED` lines is a demand on another project.
 2. Send each demand to its provider: first a project in the consumer's `consumes`, else one whose
-   `owns` or `provides` covers it. Consult that provider with the demands on it; its `NEED` lines are
+   VISION owns it or whose `provides` covers it. Consult that provider with the demands on it; its `NEED` lines are
    demands one layer down.
 3. Repeat until a consult needs nothing new. A demand states what the consumer needs, in its own
    words, and only as much as this story needs. Each agreed demand becomes a contract (section 5).
@@ -102,13 +103,21 @@ foundations first.
    anchors every later design (2026-12-01: P11's "a pkg manifest mark" and "Host unchanged"
    anchored D005; the human then chose a judge mod reached through a grant).
 
-**Landing.** A demand lands where one `owns` line covers it. A `never` line covers it: not that
-project. No `owns` line covers it and it is no project's `never`: a gap (section 9). Two projects'
-`owns` lines cover it and their visions do not break the tie: an overlap (section 8). You may read a
-full vision only to break a tie: a vision read for every demand costs one read per project per
-demand. Which subsystem of a project builds it is that project's deputy's call; when no subsystem's
-vision covers it, the deputy proposes a new subsystem to the human (deputy skill, `sketch.md`).
-Only the stories whose chain holds a gap, an overlap or a pending subsystem wait; the others go on.
+**Landing.** Place each demand with the charter test (`placement.md`, "Placement of work: the
+charter test"), at the project level: each project's VISION is its charter. One project owns it and
+none forbids it: it lands there. A Non-goal forbids it: not that project. None owns it: a gap
+(section 9). Several own it and their visions do not break the tie: an overlap (section 8). Which
+subsystem or capability of the project builds it is that project's deputy's call, by the same test
+one level down; when none covers it, the deputy proposes a new one to the human (deputy skill,
+`sketch.md`). Only the stories whose chain holds a gap, an overlap or a pending subsystem wait; the
+others go on.
+
+**One project only.** When every demand of a story lands in the project that owns its surface, the
+story needs no contract between projects, so it gets no ledger: hand it to that project's deputy as
+a request in the human's words, and its deputy plans it in its `PLAN.md` from the project's
+Priorities (deputy skill, `sketch.md`). A ledger exists for parts and contracts between projects;
+for one project it only copies the plan. Say so in the routing line. When a later story of the same
+intent needs a second project, open the ledger then, with that story.
 
 **Order.** A feature's demand is the number of wanted stories whose chain needs it. Rank the stories
 by the demand of the first feature each one builds that is not yet built (its lowest part not
@@ -135,7 +144,7 @@ and its line in the ledger says how:
 You must end every turn with a routing line, including what you did not route and why: the human
 checks routes against it, and a route left out is otherwise invisible. Append it to the ledger's
 Routing log. For example:
-`Routed: watane (CONTRACT C2 change, full); blog-based (ledger pointer). Not routed: agentic-harness (no owns match). Ledger: initiatives/comments.md`
+`Routed: watane (CONTRACT C2 change, full); blog-based (ledger pointer). Not routed: agentic-harness (its VISION owns none of it). Ledger: initiatives/comments.md`
 
 When the human says a route is wrong, you must fix the ledger and add a line to the failure log
 (section 11): that log is the only measure of how well the routing works.
@@ -174,8 +183,8 @@ The consult knows only its brief, so send it whole:
 
 ```
 You are the consult for project <name> on initiative "<slug>". Work from <absolute path>. Before
-anything else read its AGENTS.md, then its vision <vision path>. Its charter (projects.toml): <owns,
-never, provides, consumes>. Change no file.
+anything else read its AGENTS.md, then its vision <vision path>. Its charter, from its VISION: <the
+statement, Goals and Non-goals, verbatim>. Its interfaces (projects.toml): <provides, consumes>. Change no file.
 Intent, in the human's words: <verbatim>
 The story and its demo: <text>
 The demands on you from the layer above: <id and full text of each>
@@ -187,7 +196,7 @@ item, with only these verbs, each quoting the charter or vision line it rests on
 ACCEPT <part>: "<line>"
 NARROW <part> -> <what stays>; remainder -> <where>: "<line>"
 WIDEN <claim>: "<line>"
-DECLINE <part>: "<a never line>" or "no owns line covers it"
+DECLINE <part>: "<a Non-goal>" or "my VISION owns none of it"
 NEED <demand>: what you need from another project for this story, no more
 End after this reply.
 ```
@@ -201,7 +210,7 @@ and to no other, one more consult each. Settle each item by these rules:
 - A narrowing stands without the human if the remainder falls inside a part another project already
   agreed to, without growing that part, or if that project ACCEPTs the growth in this round. Unless
   one of these holds, the narrowing assigns work to another project, and it is unsettled.
-- A widening into what another project's charter `owns` is a charter overlap (section 8).
+- A widening into what another project's VISION owns is a charter overlap (section 8).
 - Declined work that no charter owns is a gap (section 9).
 - A clash where only one side quotes its charter is not a conflict: the side that quotes wins, and
   you record why under Decisions.
@@ -238,17 +247,18 @@ undo each. Put it under Open questions in the ledger, waiting on the human.
 
 ## 9. A new project
 
-When no `owns` line matches and the work is no project's `never`, you must not assign it to an
+When no project's VISION owns the work and no Non-goal forbids it, you must not assign it to an
 existing project, because that widens a charter the human did not change. Propose a new project:
-- a draft charter in the `projects.toml` format;
-- a one-page draft vision: why, who, owns, never;
+- a draft project VISION from the template (`skills/spec-change/references/vision.md`): its statement,
+  Goals and Non-goals are its charter;
+- its `projects.toml` entry: `path`, `remote`, `status`, `vision`, `provides`, `consumes`;
 - the nearest existing project, and why it does not fit.
 
 You must have the human's approval before a new project enters `projects.toml`: it adds a
 responsibility to the collection. On approval, add it with `status = "incubating"` and the `path`
 and `remote` the human gives; the human creates the repository or runs `factory/bin/adopt.sh`. In
-the same turn, trace the new project's first stories into a ledger (a new one, or the initiative
-that asked for it): a project with a charter and no ledger part gets no slice from any deputy.
+the same turn, put the stories that need it and another project into a ledger (a new one, or the
+initiative that asked for it); its own stories go to its deputy (section 3, One project only).
 When the human adopts projects without you, the deputy runs you for them (deputy skill, the main
 line).
 
