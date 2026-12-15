@@ -77,10 +77,19 @@ dependency. It builds on a fake beside the provider only when its ledger line al
 section 3, Fakes: a need, and contract tests the fake passes); its last task then runs its outcomes
 on the real provider (`README`, "Slices that span projects").
 
-**A part no subsystem covers.** When a slice's work matches no subsystem's VISION in the project,
-do not widen one: propose a new subsystem to the human (questions, rung 3), with a draft VISION (why,
-owns, never), the nearest subsystem, and why it does not fit. Sketch no build slice on it until the
-human approves. Only the story that needs it waits; tell the decomposer on the part's line.
+**Where the work lands.** Place a slice's work in the project with the charter test of the spec
+skills (`spec-change/references/placement.md`, "One test at every level"): among the subsystem
+charters, then among the capability charters of the unit that owns it. It is the same test
+`decompose` runs between projects, one level down; you never move work to another project (step 2
+of "Trace" hands that to `/decompose`). When no charter owns the work, do not widen one: propose a
+new subsystem or capability to the human (questions, rung 3), with a draft charter from the
+template (`vision.md`), the nearest one, and why it does not fit. Sketch no build slice on it until
+the human approves. Only the story that needs it waits; when it is an initiative part, tell the
+decomposer on the part's line.
+
+**A story of one project** that the human or `/decompose` hands you has no ledger: it enters `PLAN.md`
+as a sketch like any other, ranked by the Priorities outcome it serves. Only a story that needs
+another project has an `Initiative part` entry.
 
 A part that the decompose skill marks ready in `<collection>/initiatives/<slug>.md` enters
 `PLAN.md` as an entry `Initiative part: <slug> / <part>`, with the ledger's link, the part, its story
