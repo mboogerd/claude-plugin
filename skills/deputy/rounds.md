@@ -44,6 +44,13 @@ You weigh that call against the vision and functional spec, which you know bette
   when the vision does not promise it and the security test (section 5) passes, else it goes to
   the human. Each accepted risk gets one line where its spec records what is not
   protected or not done, and once under `New accepted risks` in your report to the human.
+  **A risk accepted until something happens** ("revisit when X", "until X") also gets one open
+  `upkeep` issue labelled `revisit` (create the label if the repository lacks it): the condition X
+  in its title, the spec line and the PR it came from in its body. A spec line is read by nobody
+  when X comes true; an open issue is read by the gate scan (sketch.md). Close it when the risk is
+  fixed or the condition is dropped. (2026-12-13: S499 R3 was accepted "until triage runs turns in
+  parallel"; triage S538 did that two days later, nothing tracked the trigger, and S544 met the
+  bug in review. The human, 2026-12-16.)
 - **Stalled**: the blocking count is not falling, the same finding came back twice, or blocking
   findings sit in the same file or mechanism two rounds running, or in code the last answer added
   (count areas, not only findings). Rule on it as a question (section 5) in the next brief to both

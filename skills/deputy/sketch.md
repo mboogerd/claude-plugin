@@ -63,6 +63,11 @@ ask them in one batch. Do not wait until the slice is sketched. (2026-11-25 to 1
 gates on watane's main line surfaced one after another, each about a day after the last answer,
 and most were already in the spec's door table.)
 
+**Revisit scan, at every sketch.** List the open `revisit` issues of every project the sketch
+touches or serves. When the sketch makes one's condition true (it runs turns in parallel, adds a
+caller, lifts a limit), the risk is live again: add its fix as an outcome of that sketch, or rule
+again on the issue (accept anew, with why) before you hand the slice out.
+
 **A release is never gated on a Mac test.** After each release, a full local Mac test with the real
 providers goes under `Waiting on the human` as `After release: Mac test <version>`, marked non-blocking.
 Collect its results whenever it has run, and turn each failure into an issue or a fix slice. No slice,
