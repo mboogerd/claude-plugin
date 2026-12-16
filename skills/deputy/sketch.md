@@ -115,13 +115,14 @@ one GitHub issue in the project, labelled `upkeep` and one of `guard`, `core` or
 protects), with the finding's text, file:line and the PR it came from. CI opens the `flaky` ones
 itself. Never keep a list of them in `PLAN.md`: an issue closes itself when the PR that fixes it
 says `Fixes #<n>`, so the open issues are always what is left, and no slice spends time proving that
-an item is already done. Upkeep runs in its own lane (section 1): while open `upkeep` or `flaky`
-issues exist, one upkeep slice per active project is in flight or sketched; its sketch lists issue
-numbers, guards and flakes first, then the items in the folders no other slice in flight touches.
+an item is already done. Upkeep runs in its own lane (section 1), capped: at most one upkeep slice per three main-line
+slices handed out in the project, and at most one in flight; its sketch lists issue numbers, guards
+and flakes first, then the items in the folders no other slice in flight touches. Open issues wait
+for the cap; a long list of them is no reason to raise it.
 Its outcomes are each issue's check, not a story, and it is exempt from the size rule below; the
 build team closes an issue it finds already fixed on `main` with the commit that fixed it, and
-the PR body lists `Fixes #<n>` for each other one (`Refs #<n>` for one it fixes only in part). A fix that guards `main` or unblocks a slice in
-flight does not wait for the next upkeep slice. Close an issue nobody will ever fix as `not
+the PR body lists `Fixes #<n>` for each other one (`Refs #<n>` for one it fixes only in part). A fix for a red `main` that blocks every slice, or
+for a security advisory, does not wait for the next upkeep slice and is outside the cap; any other guard waits. Close an issue nobody will ever fix as `not
 planned`, with why: an issue is not a place to keep a wish.
 
 Keep it a sketch: the foreman plans the slice and writes the task briefs.

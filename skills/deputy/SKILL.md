@@ -120,14 +120,14 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
      its vision's Priorities, into its `PLAN.md` (sketch.md); run `/decompose` only for a story that
      needs another project too. On 2026-11-30 five adopted projects sat a day with no slice because
      no rule gave them their first stories;
-   - upkeep: one standing upkeep slice per active project while it has open `upkeep` or `flaky` issues (section 2);
+   - upkeep: at most one upkeep slice per three main-line slices handed out in the same project, and never more than one in flight there (section 2). Guard, flaky, test-cost, lint and CI-repair slices count as upkeep. Only a red `main` that blocks every slice, or a security advisory on a dependency, goes outside the count, and its sketch says which. A lane left empty by the cap stays empty: a target below 4 because of it is not a finding;
    - consumer halves: a project's slice built on a fake of another project's interface, beside the
      provider's slice, only where its initiative part's ledger line allows the fake: a need for it
      and contract tests the fake passes (decompose, section 3, Fakes). Without that, the consumer
      waits for the real provider (section 2).
    Pick the sketches of the lanes so that their `Touches` do not overlap.
    **When the next step is blocked, look for the most valuable move the vision allows before falling
-   back to upkeep:** the parts of it that don't wait (a design slice, a spike, or a fake that the
+   back to upkeep (still within its cap):** the parts of it that don't wait (a design slice, a spike, or a fake that the
    Fakes rule allows) or the next priority whose files don't overlap. Designing or probing a later outcome changes
    no priority; only building it ahead of a higher one does, and that is the human's call.
 3. Hand out a sketched slice when it edits no file that a slice in flight in the same project edits
