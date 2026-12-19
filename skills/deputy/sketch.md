@@ -17,7 +17,16 @@ as a question in every round. Note `spec-check <sha>` in `PLAN.md`: the next run
   another project or the public that it creates or changes;
 - constraints: what it may fake or stub, what it leaves out, decisions already taken;
 - for a fix or a flake: what it protects (*guard*, *core* or *polish*);
-- `deputy compares` when it changes a page or UI that has a design: you compare it before you merge;
+- `Design: <link>` when it adds or changes anything a person sees (a page, a panel, a dialog, a
+  flow), and `deputy compares`: you compare it before you merge (merge.md). Codex cannot read a
+  Claude artifact or a chat, and left alone it piles components onto a page with no thought for
+  the person using it. So before you hand such a slice out, its design sits in the repository or in
+  the slice's GitHub issue, and the link points there: who the user is and what they are trying to
+  do; a mockup or reference screens (an artifact's HTML or screenshots, committed or attached); and
+  the shared style rules it follows (the project's UI kit or style guide, or the rules written out).
+  One outcome is a visual check of the real pages against that design. No design yet: ask the
+  human for it (or draft one and have them confirm it) under `Waiting on the human`, and hand the
+  slice out only when it is there;
 - each outcome that only a Mac or hardware can check, and the CI job that will check it.
 
 **Trace: every requirement gets a place.** `scripts/spec-trace.sh` (SKILL.md, "The chain") lists the
