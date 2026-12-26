@@ -104,8 +104,9 @@ belongs; a PR that CI fails on the size check is pruned, never the limit raised.
    deliberation calls to Codex (section 5; `README`, "Nothing runs on the Mac").
 2. **Lanes by area.** Fill the target from these lanes, so that one blocked chain never empties the
    factory; keep one sketch ahead in each lane:
-   - the main line: the next ready initiative part, in its story's rank in the ledger (decompose,
-     section 3), then the next step toward the highest open outcome of the vision's Priorities
+   - the main line: the next ready initiative part, in the order of the human's triage board
+     ([board.md](board.md)), or in its story's rank in the ledger (decompose, section 3) when the
+     board cannot be read, then the next step toward the highest open outcome of the vision's Priorities
      in each active project; a traced requirement ranks with the highest outcome its area serves
      (sketch.md, "Trace"). On each wake, read
      `<collection>/initiatives/*.md` for the parts of active projects. A part the ledger lists as
@@ -154,6 +155,7 @@ then; once read in this context, do not read it again. Section numbers stay the 
 
 | When | Read |
 |---|---|
+| You pick the next main-line work, or report to the human (section 1) | [board.md](board.md) |
 | You sketch a slice, scan gates ahead, or the trace lists a requirement (section 2) | [sketch.md](sketch.md) |
 | You hand out a slice, dispatch any brief, open Codex, or start the watcher (sections 3, 4a to 4c) | [dispatch.md](dispatch.md) |
 | A review verdict, a new answer head or a `BLOCKED` comes back (section 4) | [rounds.md](rounds.md) |

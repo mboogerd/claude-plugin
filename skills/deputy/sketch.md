@@ -15,6 +15,7 @@ as a question in every round. Note `spec-check <sha>` in `PLAN.md`: the next run
   out keeps it untraced, which is what you want;
 - the parts it touches (`Touches`: folders, as far as you can tell), and each interface with
   another project or the public that it creates or changes;
+- `Board: <place>` when the triage board was read for it ([board.md](board.md), "Pick from it");
 - constraints: what it may fake or stub, what it leaves out, decisions already taken;
 - for a fix or a flake: what it protects (*guard*, *core* or *polish*);
 - `Design: <link>` when it adds or changes anything a person sees (a page, a panel, a dialog, a
