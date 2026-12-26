@@ -69,7 +69,8 @@ The agents report to you, not to the PR. Triage what they found, in the light of
 1. One line per agent with its result (PASS/RETURN, HELD/BREACHED, ACCEPTED/REJECTED).
 2. The blocking findings, numbered F<r>.1, F<r>.2, ..., each with file:line, what is wrong, the
    expected result, and a red test where one shows it.
-3. The polish findings (P<r>.1, ...) and any proposed accepted risks.
+3. The polish findings (P<r>.1, ...) and any proposed accepted risks, each with the condition
+   under which it should be looked at again, if there is one ("revisit when ...").
 4. The trend line (blocking/polish per round, this one included) and your call: `another round`,
    `merge` or `stalled`, with one line of why. Stalled: the blocking count is not falling, the same
    finding came back twice, or blocking findings sit in the same file or mechanism two rounds
